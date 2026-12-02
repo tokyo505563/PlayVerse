@@ -161,11 +161,11 @@ main:has(.gp){padding-inline:10px;padding-top:calc(70px + env(safe-area-inset-to
 .pcard .pl,
 .pcard .pl.pt{
   aspect-ratio:auto;
-  width:100%;
+  width:140%;
   height:calc(100vh - 135px);
   min-height:520px;
   max-height:none;
-  max-width:100%;
+  max-width:140%;
 }
 .pcard .pl.pt{background:#000}
 .side{display:block}
