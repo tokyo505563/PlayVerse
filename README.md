@@ -170,7 +170,7 @@ footer{margin-top:40px;padding-top:20px;border-top:1px solid var(--line);color:v
 <div class="md" id="md"><div class="mb">
  <button class="x" id="mx" aria-label="إغلاق">✕</button>
  <h2 id="mt">📤 انشر لعبتك</h2>
- <p class="sub">ارفع ملف index.html أولاً، ثم ملفات اللعبة. يتم فحص اللعبة تلقائياً قبل النشر.</p>
+ <p class="sub">ارفع ملف index.html أولاً، ثم ملفات اللعبة. سيتم حفظها في السحابة لتظهر للجميع.</p>
  <div class="fg">
   <div>
    <label class="fl">① ملف index.html (إلزامي) *</label>
@@ -178,7 +178,7 @@ footer{margin-top:40px;padding-top:20px;border-top:1px solid var(--line);color:v
    <input type="file" id="fi1" accept=".html,.htm" hidden>
 
    <label class="fl" style="margin-top:14px">② ملفات اللعبة (مجلد كامل، ملفات، أو zip)</label>
-   <div class="dz" id="dz2"><span class="badge-step">الخطوة 2</span><div style="font-size:2.2rem">📦</div><b id="dzt2">اسحب ملفات اللعبة هنا</b><small>اسحب مجلد اللعبة كاملاً أو أي ملفات (Build, TemplateData, StreamingAssets...) أو zip</small></div>
+   <div class="dz" id="dz2"><span class="badge-step">الخطوة 2</span><div style="font-size:2.2rem">📦</div><b id="dzt2">اسحب ملفات اللعبة هنا</b><small>اسحب مجلد اللعبة كاملاً أو أي ملفات (Build, TemplateData...) أو zip</small></div>
    <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap"><button class="btn g" id="pf1" type="button" style="padding:7px 14px;font-size:.82rem">📁 اختر مجلداً</button><button class="btn g" id="pf2" type="button" style="padding:7px 14px;font-size:.82rem">📄 اختر ملفات / zip</button><button class="btn g d" id="pf3" type="button" style="padding:7px 14px;font-size:.82rem">🗑 مسح</button></div>
    <input type="file" id="fi2" multiple hidden><input type="file" id="fi3" webkitdirectory multiple hidden>
 
@@ -203,10 +203,9 @@ footer{margin-top:40px;padding-top:20px;border-top:1px solid var(--line);color:v
    <label class="fl">أدوات التحكم</label>
    <div class="cl"><label><input type="checkbox" class="ctl" value="kb">⌨️ لوحة المفاتيح</label><label><input type="checkbox" class="ctl" value="ms">🖱️ الماوس</label><label><input type="checkbox" class="ctl" value="tc">👆 اللمس</label><label><input type="checkbox" class="ctl" value="gp">🎮 يد التحكم</label></div>
    <div class="fr2"><div><label class="fl">وسوم</label><input type="text" id="fg" placeholder="سريع، ممتع"></div><div><label class="fl">المطوّر</label><input type="text" id="fa" maxlength="30"></div></div>
-   <button class="btn" id="fp" style="width:100%;margin-top:16px;padding:13px">🔍 فحص ونشر اللعبة</button>
+   <button class="btn" id="fp" style="width:100%;margin-top:16px;padding:13px">☁️ رفع ونشر اللعبة (سحابياً)</button>
   </div>
  </div>
- <p class="note">⚠️ يتم فحص اللعبة تلقائياً. الألعاب تُحفظ في متصفحك فقط. لضمان عمل Unity WebGL، استخدم خادماً محلياً مثل <b>unity-serve</b>.</p>
 </div></div>
 <div id='ck'><span>🍪 نستخدم ملفات تعريف الارتباط. <a href='#privacy'>سياسة الخصوصية</a></span><button class='btn' id='cka' style='padding:7px 16px;font-size:.82rem'>موافق</button></div>
 <div id="lb"><img alt=""></div>
@@ -216,8 +215,18 @@ footer{margin-top:40px;padding-top:20px;border-top:1px solid var(--line);color:v
 'use strict';
 
 /* ============================================================
-   الإعدادات العامة
+   1. إعدادات Firebase
    ============================================================ */
+const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyCMNKZQBr6qAuEmj2QGRZyM9LvrM-MxMs",
+  authDomain: "game-b77b6.firebaseapp.com",
+  projectId: "game-b77b6",
+  storageBucket: "game-b77b6.firebasestorage.app",
+  messagingSenderId: "320163420599",
+  appId: "1:320163420599:web:4e6a4441a9198d344e7032",
+  measurementId: "G-LWDFZ4DZBQ"
+};
+
 const ADMIN_CODE="112233445566";
 const SITE={name:"PlayVerse",email:"your-email@example.com"};
 let CFG={approval:true,announce:'',hidden:[],hot:[]};
@@ -248,9 +257,6 @@ react:`<!DOCTYPE html><html><body id=b style="margin:0;height:100vh;display:grid
 circle:`<!DOCTYPE html><html><body style="margin:0;background:#12131f;color:#fff;font-family:Arial;overflow:hidden;user-select:none;touch-action:manipulation"><div style="position:absolute;top:10px;width:100%;text-align:center;font-size:20px;z-index:2">النقاط: <b id=s>0</b> | الوقت: <b id=t>30</b></div><div id=c style="position:absolute;inset:0"></div><script>var s=0,t=30,run=1,c=document.getElementById('c');function sp(){if(!run)return;var d=document.createElement('div'),z=46+Math.random()*44;d.style.cssText='position:absolute;border-radius:50%;cursor:pointer;box-shadow:0 0 24px currentColor;color:hsl('+Math.random()*360+',90%,62%);background:currentColor;width:'+z+'px;height:'+z+'px;left:'+Math.random()*(innerWidth-z)+'px;top:'+(50+Math.random()*(innerHeight-z-50))+'px';d.onpointerdown=function(){s++;document.getElementById('s').textContent=s;d.remove()};c.appendChild(d);setTimeout(function(){d.remove()},1000);setTimeout(sp,380)}sp();var i=setInterval(function(){t--;document.getElementById('t').textContent=t;if(t<=0){run=0;clearInterval(i);c.innerHTML='<div style="text-align:center;margin-top:18vh;font-size:30px">انتهى! 🎉<br>نتيجتك: '+s+'<br><br><button onclick="location.reload()" style="font-size:18px;padding:10px 26px;border-radius:12px;border:0;background:#7c5cff;color:#fff">العب</button></div>'}},1000);<\/script></body></html>`,
 snake:`<!DOCTYPE html><html><body style="margin:0;background:#12131f;display:grid;place-items:center;height:100vh;touch-action:none;overflow:hidden"><canvas id=c></canvas><script>var c=document.getElementById('c'),x=c.getContext('2d'),N=20,Z,s,d,nd,f,sc,dead;function fit(){Z=Math.floor(Math.min(innerWidth,innerHeight)/N);c.width=c.height=Z*N}function food(){f=[Math.random()*N|0,Math.random()*N|0]}function init(){s=[[10,10],[9,10],[8,10]];d=[1,0];nd=d;sc=0;dead=0;food()}function turn(a,b){if(a!==-d[0]||b!==-d[1])nd=[a,b]}onkeydown=function(e){var k=e.key;if(k=='ArrowLeft')turn(-1,0);if(k=='ArrowRight')turn(1,0);if(k=='ArrowUp')turn(0,-1);if(k=='ArrowDown')turn(0,1);if(dead&&k==' ')init()};var tx,ty;ontouchstart=function(e){tx=e.touches[0].clientX;ty=e.touches[0].clientY;if(dead)init()};ontouchend=function(e){var a=e.changedTouches[0].clientX-tx,b=e.changedTouches[0].clientY-ty;if(Math.abs(a)>Math.abs(b))turn(a>0?1:-1,0);else turn(0,b>0?1:-1)};function step(){if(dead)return;d=nd;var h=[s[0][0]+d[0],s[0][1]+d[1]];if(h[0]<0||h[1]<0||h[0]>=N||h[1]>=N||s.some(function(p){return p[0]==h[0]&&p[1]==h[1]}))dead=1;else{s.unshift(h);if(h[0]==f[0]&&h[1]==f[1]){sc++;food()}else s.pop()}}function draw(){x.fillStyle='#1a1c2b';x.fillRect(0,0,c.width,c.height);x.fillStyle='#ff5c93';x.beginPath();x.arc(f[0]*Z+Z/2,f[1]*Z+Z/2,Z/2.4,0,7);x.fill();s.forEach(function(p,i){x.fillStyle=i?'#7c5cff':'#b9a8ff';x.fillRect(p[0]*Z+1,p[1]*Z+1,Z-2,Z-2)});x.fillStyle='#fff';x.font='16px Arial';x.fillText('النقاط: '+sc,8,20);if(dead){x.font='20px Arial';x.textAlign='center';x.fillText('انتهت - المس أو مسافة',c.width/2,c.height/2);x.textAlign='left'}}fit();init();onresize=fit;setInterval(function(){step();draw()},120);<\/script></body></html>`};
 
-/* ============================================================
-   أدوات مساعدة آمنة
-   ============================================================ */
 const $=s=>document.querySelector(s);
 const $$=s=>document.querySelectorAll(s);
 const app=$('#app'),side=$('#side');
@@ -258,12 +264,7 @@ const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;'
 const fmt=n=>{n=+n||0;return n>=1000?(n/1000).toFixed(n>=10000?0:1)+'K':String(n)};
 const go=h=>{try{location.hash=h}catch(e){}};
 const debounce=(fn,ms=200)=>{let t;return(...a)=>{clearTimeout(t);t=setTimeout(()=>fn(...a),ms)}};
-const sleep=ms=>new Promise(r=>setTimeout(r,ms));
-const safeRun=(fn,label)=>{try{return fn()}catch(e){console.warn('['+label+']',e);return null}};
 
-/* ============================================================
-   الحالة العامة
-   ============================================================ */
 let U=null;
 let S={likes:{},fav:[],recent:[],plays:{}};
 const skey=()=>'pv'+(U&&U.id?':'+U.id:'');
@@ -274,7 +275,7 @@ function loadS(){S={likes:{},fav:[],recent:[],plays:{}};
  if(typeof S.likes!=='object'||!S.likes)S.likes={};
  if(typeof S.plays!=='object'||!S.plays)S.plays={};
 }
-const save=()=>{try{localStorage.setItem(skey(),JSON.stringify(S))}catch(e){console.warn('save',e)}};
+const save=()=>{try{localStorage.setItem(skey(),JSON.stringify(S))}catch(e){}};
 const plays=g=>{const base=+g.seed||0;const extra=S.plays&&S.plays[g.id]?+S.plays[g.id]:0;return base+extra};
 const hue=t=>[...String(t||'')].reduce((a,c)=>a+c.charCodeAt(0),0)*37%360;
 const grad=g=>`linear-gradient(135deg,hsl(${hue(g.id)},75%,52%),hsl(${(hue(g.id)+55)%360},80%,38%))`;
@@ -291,7 +292,6 @@ function calcCats(){
  CATS=[...new Set(GAMES.map(g=>g.cat).filter(Boolean))];
 }
 
-/* Toast محسّن — يمنع التراكم */
 let toastTimer=null;
 function toast(m){
  const t=$('#toast');if(!t)return;
@@ -302,54 +302,30 @@ function toast(m){
 }
 
 /* ============================================================
-   حماية IndexedDB
+   Firebase & Cloud Storage
    ============================================================ */
-let idbPromise=null,idbFailed=false;
-const idb=()=>{
- if(idbFailed)return Promise.reject(new Error('IndexedDB غير متاح'));
- if(idbPromise)return idbPromise;
- idbPromise=new Promise((ok,no)=>{
-  let r;
-  try{r=indexedDB.open('pv-games5',1)}
-  catch(e){idbFailed=true;return no(e)}
-  r.onupgradeneeded=()=>{
-   const d=r.result;
-   try{
-    if(!d.objectStoreNames.contains('meta'))d.createObjectStore('meta',{keyPath:'id'});
-    if(!d.objectStoreNames.contains('files'))d.createObjectStore('files');
-   }catch(e){console.warn('upgrade',e)}
-  };
-  r.onsuccess=()=>{
-   const db=r.result;
-   db.onversionchange=()=>{try{db.close()}catch(e){}};
-   ok(db)
-  };
-  r.onerror=()=>{idbFailed=true;no(r.error)};
-  r.onblocked=()=>{console.warn('IDB blocked')};
- });
- return idbPromise;
-};
+let fbReady = null;
+let fbDb = null;
+let fbStorage = null;
 
-const RNG=id=>IDBKeyRange.bound(id+'/',id+'/\uffff');
-
-/* ============================================================
-   MIME + كشف الضغط
-   ============================================================ */
-const MT={html:'text/html',htm:'text/html',js:'text/javascript',mjs:'text/javascript',css:'text/css',json:'application/json',wasm:'application/wasm',png:'image/png',jpg:'image/jpeg',jpeg:'image/jpeg',gif:'image/gif',svg:'image/svg+xml',webp:'image/webp',mp3:'audio/mpeg',ogg:'audio/ogg',wav:'audio/wav',txt:'text/plain',xml:'text/xml',ttf:'font/ttf',woff:'font/woff',woff2:'font/woff2',ico:'image/x-icon',unityweb:'application/octet-stream',data:'application/octet-stream',mem:'application/octet-stream',bin:'application/octet-stream'};
-const mime=p=>MT[String(p||'').toLowerCase().split('.').pop()]||'application/octet-stream';
-
-const isGzip=h=>h&&h.length>=2&&h[0]===0x1f&&h[1]===0x8b;
-function looksCompressed(h){
- if(!h||h.length<2)return null;
- if(isGzip(h))return 'gzip';
- const hints=[0x0B,0x1B,0x21,0x5B,0x8B,0x9B,0xCB,0xDB];
- if(hints.includes(h[0]))return 'brotli';
- return null;
+function initFirebase() {
+  if (fbReady) return fbReady;
+  fbReady = (async () => {
+    if (!window.firebase) {
+      await loadScript('https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js', 'firebase');
+      await loadScript('https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js', 'firebase');
+      await loadScript('https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js', 'firebase');
+      await loadScript('https://www.gstatic.com/firebasejs/10.12.0/firebase-storage-compat.js', 'firebase');
+    }
+    if (!firebase.apps.length) firebase.initializeApp(FIREBASE_CONFIG);
+    await firebase.auth().signInAnonymously();
+    fbDb = firebase.firestore();
+    fbStorage = firebase.storage();
+    return true;
+  })();
+  return fbReady;
 }
 
-/* ============================================================
-   تحميل السكربتات + فك الضغط
-   ============================================================ */
 function loadScript(src,name){
  if(window[name])return Promise.resolve(window[name]);
  return new Promise((ok,no)=>{
@@ -362,67 +338,88 @@ function loadScript(src,name){
  });
 }
 
+async function saveGameRemote(game, files) {
+  await initFirebase();
+  const uploads = files.map(async f => {
+    const ref = fbStorage.ref(`games/${game.id}/${f.path}`);
+    await ref.put(f.blob, { contentType: mime(f.path) });
+    return { path: f.path, url: await ref.getDownloadURL() };
+  });
+  const urls = await Promise.all(uploads);
+  await fbDb.collection('gameFiles').doc(game.id).set({ files: urls });
+  await fbDb.collection('games').doc(game.id).set(game);
+}
+
+async function getGameFilesRemote(gameId) {
+  await initFirebase();
+  const doc = await fbDb.collection('gameFiles').doc(gameId).get();
+  if (!doc.exists) return [];
+  const { files } = doc.data();
+  const rows = await Promise.all(files.map(async f => {
+    const resp = await fetch(f.url);
+    const blob = await resp.blob();
+    return { p: f.path, b: blob, a: '' };
+  }));
+  return rows;
+}
+
+async function deleteGameRemote(gameId) {
+  await initFirebase();
+  const doc = await fbDb.collection('gameFiles').doc(gameId).get();
+  if (doc.exists) {
+    const { files } = doc.data();
+    await Promise.all(files.map(f => fbStorage.ref(`games/${gameId}/${f.path}`).delete().catch(()=>{})));
+    await fbDb.collection('gameFiles').doc(gameId).delete();
+  }
+  await fbDb.collection('games').doc(gameId).delete();
+}
+
+/* ============================================================
+   أدوات مساعدة لفك الضغط
+   ============================================================ */
+const MT={html:'text/html',htm:'text/html',js:'text/javascript',mjs:'text/javascript',css:'text/css',json:'application/json',wasm:'application/wasm',png:'image/png',jpg:'image/jpeg',jpeg:'image/jpeg',gif:'image/gif',svg:'image/svg+xml',webp:'image/webp',mp3:'audio/mpeg',ogg:'audio/ogg',wav:'audio/wav',txt:'text/plain',xml:'text/xml',ttf:'font/ttf',woff:'font/woff',woff2:'font/woff2',ico:'image/x-icon',unityweb:'application/octet-stream',data:'application/octet-stream',mem:'application/octet-stream',bin:'application/octet-stream'};
+const mime=p=>MT[String(p||'').toLowerCase().split('.').pop()]||'application/octet-stream';
+
+const isGzip=h=>h&&h.length>=2&&h[0]===0x1f&&h[1]===0x8b;
+
 async function gunzip(b){
  if(!window.DecompressionStream){
-  const pako=await loadScript('https://cdn.jsdelivr.net/npm/pako@2.1.0/dist/pako.min.js','pako');
+  await loadScript('https://cdn.jsdelivr.net/npm/pako@2.1.0/dist/pako.min.js','pako');
   try{return new Blob([pako.ungzip(new Uint8Array(await b.arrayBuffer()))])}catch(e){throw new Error('Gzip تالف')}
  }
  try{return await new Response(b.stream().pipeThrough(new DecompressionStream('gzip'))).blob()}
  catch(e){throw new Error('Gzip: '+e.message)}
 }
 
-/* ===== فك Brotli: عدة مصادر، يجرّبها بالترتيب حتى ينجح أحدها ===== */
-const wasmSrc=(host,v)=>({t:'wasm',id:host+v,js:`https://${host}/brotli-wasm@${v}/pkg.web/brotli_wasm.js`,wasm:`https://${host}/brotli-wasm@${v}/pkg.web/brotli_wasm_bg.wasm`});
 const BR_SRCS=[
- wasmSrc('cdn.jsdelivr.net/npm','3.0.1'),
- wasmSrc('unpkg.com','3.0.1'),
- wasmSrc('cdn.jsdelivr.net/npm','2.0.1'),
- wasmSrc('unpkg.com','2.0.1'),
- wasmSrc('cdn.jsdelivr.net/npm','1.3.1'),
- {t:'js',id:'gh-decode',url:'https://cdn.jsdelivr.net/gh/google/brotli@1.0.9/js/decode.min.js'},
- {t:'js',id:'npm-decode',url:'https://cdn.jsdelivr.net/npm/brotli@1.3.2/build/decode.min.js'}
+ {t:'wasm',id:'br3',js:'https://cdn.jsdelivr.net/npm/brotli-wasm@3.0.1/pkg.web/brotli_wasm.js',wasm:'https://cdn.jsdelivr.net/npm/brotli-wasm@3.0.1/pkg.web/brotli_wasm_bg.wasm'},
+ {t:'js',id:'br-js',url:'https://cdn.jsdelivr.net/npm/brotli@1.3.2/build/decode.min.js'}
 ];
-const BR_CACHE=new Map();
 let BRDEC=null;
-function brLoad(src){
- if(BR_CACHE.has(src.id))return BR_CACHE.get(src.id);
- const pr=(async()=>{
-  if(src.t==='wasm'){
-   const m=await import(/* @vite-ignore */src.js);
-   const init=m.default;
-   if(typeof init==='function')await init(src.wasm);
-   const dec=m.decompress||(m.default&&m.default.decompress);
-   if(typeof dec!=='function')throw new Error('لا توجد دالة decompress');
-   return u8=>{const o=dec(u8);return o instanceof Uint8Array?o:new Uint8Array(o)};
-  }
-  await loadScript(src.url,'BrotliDecode');
-  if(typeof window.BrotliDecode!=='function')throw new Error('BrotliDecode غير معرّفة');
-  return u8=>{const o=window.BrotliDecode(new Int8Array(u8.buffer,u8.byteOffset,u8.length));return new Uint8Array(o.buffer,o.byteOffset,o.length)};
- })();
- BR_CACHE.set(src.id,pr);
- return pr;
-}
-const brCheck=p=>/\.wasm$/i.test(p)?(u=>u[0]===0&&u[1]===0x61&&u[2]===0x73&&u[3]===0x6d):((/\.data$/i.test(p)&&(!p.includes('/')||/^Build\//i.test(p)))?(u=>u[0]===0x55&&u[1]===0x6e&&u[2]===0x69):null);
-async function unbr(b,check){
+async function unbr(b){
  if(window.DecompressionStream){
-  try{return await new Response(b.stream().pipeThrough(new DecompressionStream('brotli'))).blob()}
-  catch(e){/* غير مدعوم في هذا المتصفح */}
+  try{return await new Response(b.stream().pipeThrough(new DecompressionStream('brotli'))).blob()}catch(e){}
  }
  const buf=new Uint8Array(await b.arrayBuffer());
- if(BRDEC){
-  try{const o=BRDEC(buf);if(o&&o.length&&(!check||check(o)))return new Blob([o])}catch(e){console.warn('brotli cached',e)}
-  BRDEC=null;
- }
- const errs=[];
+ if(BRDEC){try{return new Blob([BRDEC(buf)])}catch(e){}}
  for(const s of BR_SRCS){
   try{
-   const f=await brLoad(s);const out=f(buf);
-   if(!out||!out.length)throw new Error('ناتج فارغ');
-   if(check&&!check(out))throw new Error('ناتج غير صالح');
-   BRDEC=f;return new Blob([out]);
-  }catch(e){console.warn('brotli',s.id,e);errs.push(s.id+': '+((e&&e.message)||e))}
+   if(s.t==='wasm'){
+    const m=await import(s.js); if(m.default) await m.default(s.wasm);
+    const dec=m.decompress||(m.default&&m.default.decompress);
+    if(!dec)throw new Error('no dec');
+    BRDEC=u8=>{const o=dec(u8);return o instanceof Uint8Array?o:new Uint8Array(o)};
+    return new Blob([BRDEC(buf)]);
+   }else{
+    await loadScript(s.url,'BrotliDecode');
+    if(typeof window.BrotliDecode==='function'){
+     BRDEC=u8=>{const o=window.BrotliDecode(new Int8Array(u8.buffer,u8.byteOffset,u8.length));return new Uint8Array(o.buffer,o.byteOffset,o.length)};
+     return new Blob([BRDEC(buf)]);
+    }
+   }
+  }catch(e){}
  }
- throw new Error(errs.join(' | '));
+ throw new Error('Brotli fail');
 }
 
 const loadJSZip=()=>window.JSZip?Promise.resolve(window.JSZip):loadScript('https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js','JSZip');
@@ -445,26 +442,22 @@ const imgURL=(f,W,H)=>new Promise(ok=>{
 });
 
 /* ============================================================
-   تحميل الألعاب المحفوظة
+   تحميل الألعاب
    ============================================================ */
 async function loadSaved(){
  try{
-  const db=await idb();
-  const all=await new Promise(ok=>{
-   const r=db.transaction('meta').objectStore('meta').getAll();
-   r.onsuccess=()=>ok(r.result||[]);
-   r.onerror=()=>ok([]);
-  });
-  all.forEach(m=>{
-   if(!m||!m.id)return;
-   if(!ALL.some(g=>g.id===m.id))ALL.push(m);
+  await initFirebase();
+  const snap = await fbDb.collection('games').get();
+  snap.forEach(doc => {
+    const g = doc.data();
+    if (g && g.id && !ALL.some(x => x.id === g.id)) ALL.push(g);
   });
   calcCats();
- }catch(e){console.warn('loadSaved',e)}
+ } catch(e) { console.warn('Cloud load failed:', e); }
 }
 
 /* ============================================================
-   عرض الألعاب والواجهة الرئيسية
+   عرض الألعاب
    ============================================================ */
 function tile(g){
  const img=g.thumb?`<img src="${esc(g.thumb)}" alt="${esc(g.title)}" loading="lazy">`:'';
@@ -689,9 +682,6 @@ if(thBtn)thBtn.onclick=()=>{
 };
 try{const t=localStorage.getItem('pvt');if(t)document.documentElement.dataset.theme=t}catch(e){}
 
-/* ============================================================
-   قراءة الملفات
-   ============================================================ */
 async function readSingleHtml(file){
  if(!/\.html?$/i.test(file.name))throw new Error('يجب أن يكون ملف .html');
  const text=await file.text();
@@ -700,85 +690,25 @@ async function readSingleHtml(file){
 }
 
 /* ============================================================
-   SHIM + تشغيل اللعبة (محسّن لإصلاح Invalid URL)
+   SHIM + تشغيل اللعبة
    ============================================================ */
-const SHIM=`(function(){
-var M=__MAP__,B='https://pv.local/';
+const SHIM=`(function(){var M=__MAP__,B='https://pv.local/';
 function rp(t,m){try{parent.postMessage({pv:1,t:t,m:String(m).slice(0,400)},'*')}catch(e){}}
-function safeUrl(u,b){
- try{
-  if(b===undefined||b===null||b==='')b=B;
-  return new URL(u,b);
- }catch(e){
-  try{
-   if(typeof u==='string'){
-    var c=u.replace(/[^\x20-\x7E]/g,'').trim();
-    if(c&&!c.startsWith('//'))return new URL(c,b);
-   }
-  }catch(e2){}
-  rp('url-fail',String(u).slice(0,200));
-  throw e;
- }
-}
 var OU=window.URL;
 function FU(u,b){
- var bs=(b===undefined||b===null||b==='')?null:String(b);
+ var bs=(b===undefined||b===null)?null:String(b);
  if(bs!==null&&/^(about:|blob:)/i.test(bs))b=B;
- if(b===undefined||b===null||b==='')b=B;
- try{return safeUrl(u,b)}catch(e){
-  if(b!==B){try{return safeUrl(u,B)}catch(e2){}}
-  throw e;
- }
+ try{return new OU(u,b)}catch(e){
+  if(b===undefined||b===null){try{return new OU(u,B)}catch(e2){}}
+  rp('url-fail',String(u).slice(0,200)+' | base='+bs);throw e}
 }
 FU.prototype=OU.prototype;
-['createObjectURL','revokeObjectURL','canParse','parse'].forEach(function(k){if(OU[k]){try{FU[k]=OU[k].bind(OU)}catch(e){}}});
+['createObjectURL','revokeObjectURL','canParse','parse'].forEach(function(k){if(OU[k])FU[k]=OU[k].bind(OU)});
 window.URL=FU;
 try{Object.defineProperty(document,'URL',{get:function(){return B+'index.html'},configurable:true})}catch(e){}
 try{Object.defineProperty(document,'documentURI',{get:function(){return B+'index.html'},configurable:true})}catch(e){}
-function R(u){
- try{
-  if(!u)return u;
-  if(typeof u!=='string'){
-   if(u&&u.href)u=String(u.href);
-   else if(u&&u.url)u=String(u.url);
-   else return u;
-  }
-  if(typeof u!=='string')return u;
-  if(/^(data:|blob:|about:|javascript:|mailto:|tel:)/i.test(u))return u;
-  if(/^\/\//.test(u))u='https:'+u;
-  if(/^https?:\/\//i.test(u)){
-   if(u.indexOf(B)===0){
-    var k0=decodeURIComponent(u.slice(B.length).split('#')[0].split('?')[0]);
-    if(M[k0])return M[k0];
-    var bn0=k0.split('/').pop();
-    if(M[bn0])return M[bn0];
-   }
-   return u;
-  }
-  var a;
-  try{a=new URL(u,B).href}
-  catch(e){
-   try{a=new URL(String(u).replace(/[^\x20-\x7E]/g,''),B).href}
-   catch(e2){rp('url-skip',String(u).slice(0,200));return u}
-  }
-  if(a.indexOf(B)===0){
-   var k=decodeURIComponent(a.slice(B.length).split('#')[0].split('?')[0]);
-   if(M[k])return M[k];
-   var bn=k.split('/').pop();
-   if(M[bn])return M[bn];
-   if(k)rp('missing',k);
-  }
-  return u;
- }catch(e){
-  rp('url-err',String(e)+' | u='+String(u).slice(0,120));
-  return u;
- }
-}
-addEventListener('error',function(e){
- var t=e.target;
- if(t&&t!==window&&(t.src||t.href))rp('load-fail',t.src||t.href);
- else rp('error',(e.message||'')+' @'+String(e.filename||'').slice(-60)+':'+(e.lineno||'')+(e.error&&e.error.stack?' | '+String(e.error.stack).slice(0,300):''));
-},true);
+function R(u){try{if(u&&u.href)u=u.href;var a=new URL(u,B).href;if(a.indexOf(B)===0){var k=decodeURIComponent(a.slice(B.length).split('#')[0].split('?')[0]);if(M[k])return M[k];var bn=k.split('/').pop();if(M[bn])return M[bn];if(k)rp('missing',k)}}catch(e){}return u}
+addEventListener('error',function(e){var t=e.target;if(t&&t!==window&&(t.src||t.href))rp('load-fail',t.src||t.href);else rp('error',(e.message||'')+' @'+String(e.filename||'').slice(-60)+':'+(e.lineno||'')+(e.error&&e.error.stack?' | '+String(e.error.stack).slice(0,300):''))},true);
 addEventListener('unhandledrejection',function(e){var r=e.reason;rp('promise',(r&&r.message)||r)});
 var ce=console.error;console.error=function(){try{rp('console.error',[].slice.call(arguments).join(' '))}catch(x){}return ce.apply(console,arguments)};
 var cw=console.warn;console.warn=function(){try{rp('console.warn',[].slice.call(arguments).join(' '))}catch(x){}return cw.apply(console,arguments)};
@@ -815,9 +745,9 @@ addEventListener('beforeunload',clearBlobs);
    ============================================================ */
 async function diagnose(g){
  try{
-  const db=await idb();
-  const rows=await new Promise(ok=>{const r=db.transaction('files').objectStore('files').getAll(RNG(g.id));r.onsuccess=()=>ok(r.result||[]);r.onerror=()=>ok([])});
-  if(!rows.length)return{ok:false,reason:'لم يتم العثور على ملفات اللعبة.',fixes:['احذف اللعبة وأعد رفعها.','تأكد من رفع index.html وملفات اللعبة.']};
+  let rows=[];
+  try{ rows = await getGameFilesRemote(g.id); }catch(e){}
+  if(!rows.length)return{ok:false,reason:'لم يتم العثور على ملفات اللعبة.',fixes:['تأكد من الاتصال بالإنترنت.','احذف اللعبة وأعد رفعها.']};
   const html=rows.find(r=>r.p==='index.html');
   if(!html)return{ok:false,reason:'index.html مفقود.',fixes:['أعد الرفع مع التأكد من اختيار ملف HTML.']};
   const htmlText=await html.b.text();
@@ -837,11 +767,6 @@ async function diagnose(g){
     return{ok:true,reason:'',fixes:['💡 افتح عبر https:// أو localhost لتشغيل Unity WebGL.']};
    }
   }
-  for(const r of rows){
-   if(/\.(br|gz)$/i.test(r.p)&&!r.a){
-    return{ok:false,reason:'ملف مضغوط لم يُفك: '+r.p,fixes:['أعد الرفع بعد التأكد من عدم وجود .br/.gz.']};
-   }
-  }
   return{ok:true};
  }catch(e){
   return{ok:false,reason:'خطأ في التشخيص: '+e.message,fixes:[]};
@@ -851,8 +776,8 @@ async function diagnose(g){
 async function launch(g,f){
  try{
   clearBlobs();
-  const db=await idb();
-  const rows=await new Promise(ok=>{const r=db.transaction('files').objectStore('files').getAll(RNG(g.id));r.onsuccess=()=>ok(r.result||[]);r.onerror=()=>ok([])});
+  let rows=[];
+  try{ rows = await getGameFilesRemote(g.id); }catch(e){}
   if(!rows.length)throw new Error('ملفات اللعبة مفقودة');
   const map={};
   const mk=(b,t)=>{const u=URL.createObjectURL(new Blob([b],{type:t}));BLOBS.push(u);return u};
@@ -861,8 +786,6 @@ async function launch(g,f){
   const ix=rows.find(r=>r.p==='index.html');
   if(!ix)throw new Error('index.html مفقود');
   const d=new DOMParser().parseFromString(await ix.b.text(),'text/html');
-  // إزالة أي base قديم قبل إضافة الجديد
-  d.querySelectorAll('base').forEach(b=>b.remove());
   d.querySelectorAll('[src],[href],[data-src],[poster]').forEach(el=>{
    ['src','href','data-src','poster'].forEach(attr=>{
     const v=el.getAttribute(attr);if(!v)return;
@@ -884,12 +807,11 @@ async function launch(g,f){
 
 async function delGame(g){
  if(!canManage(g))return;
- if(!confirm('حذف «'+g.title+'» نهائياً؟'))return;
+ if(!confirm('حذف «'+g.title+'» نهائياً من السحابة؟'))return;
  try{
-  const db=await idb();
-  await new Promise(ok=>{const x=db.transaction(['meta','files'],'readwrite');x.objectStore('meta').delete(g.id);x.objectStore('files').delete(RNG(g.id));x.oncomplete=ok;x.onerror=ok;x.onabort=ok});
+  await deleteGameRemote(g.id);
   const idx=ALL.indexOf(g);if(idx>=0)ALL.splice(idx,1);
-  calcCats();toast('تم الحذف');
+  calcCats();toast('تم الحذف من السحابة');
   go(ADM?'admin':(U&&U.role==='dev'?'studio':'mine'));route();
  }catch(e){toast('فشل الحذف: '+e.message)}
 }
@@ -975,8 +897,8 @@ async function processOne(path,blob){
  try{
   const head=new Uint8Array(await blob.slice(0,16).arrayBuffer());
   if(/\.br$/i.test(path)){
-   try{blob=await unbr(blob,brCheck(path.slice(0,-3)));alias=path;path=path.slice(0,-3)}
-   catch(e){WARN.push('تعذر فك Brotli: '+path+' ('+((e&&e.message)||e).slice(0,160)+')')}
+   try{blob=await unbr(blob);alias=path;path=path.slice(0,-3)}
+   catch(e){WARN.push('تعذر فك Brotli: '+path)}
   }else if(/\.gz$/i.test(path)){
    try{blob=await gunzip(blob);alias=path;path=path.slice(0,-3)}
    catch(e){WARN.push('تعذر فك Gzip: '+path)}
@@ -1002,14 +924,12 @@ async function addFiles(items){
    }else list.push({path:it.path,file:it.file});
   }
   list=list.map(x=>({path:String(x.path).replace(/\\/g,'/').replace(/^\/+/,''),file:x.file}))
-   .filter(x=>x.path&&!x.path.startsWith('__MACOSX/')&&!x.path.split('/').pop().startsWith('.')&&!/^(Thumbs\.db|desktop\.ini)$/i.test(x.path.split('/').pop()));
+   .filter(x=>x.path&&!x.path.startsWith('__MACOSX/')&&!x.path.split('/').pop().startsWith('.'));
   if(!list.length)throw new Error('لم يتم العثور على ملفات');
-  /* إزالة المجلد الجذر المشترك */
   while(list.every(x=>x.path.includes('/'))){
    const r=list[0].path.split('/')[0];
    if(list.every(x=>x.path.split('/')[0]===r))list.forEach(x=>{x.path=x.path.slice(r.length+1)});else break;
   }
-  /* العثور على index.html */
   let ix=list.find(x=>x.path.toLowerCase()==='index.html');
   if(!ix){
    const c=list.filter(x=>/(^|\/)index\.html$/i.test(x.path)).sort((a,b)=>a.path.split('/').length-b.path.split('/').length)[0];
@@ -1056,7 +976,7 @@ async function publish(){
  const t=$('#ft').value.trim();
  if(!t)return toast('اكتب اسم اللعبة');
  if(!EDIT&&!HTML_FILE)return toast('أضف ملف index.html أولاً');
- const b=$('#fp'),old=b.textContent;b.disabled=true;b.textContent='جارٍ الحفظ...';
+ const b=$('#fp'),old=b.textContent;b.disabled=true;b.textContent='☁️ جارٍ الرفع للسحابة...';
  try{
   const how=$('#fh').value.split('\n').map(x=>x.trim()).filter(Boolean);
   const base={
@@ -1074,21 +994,18 @@ async function publish(){
   if(HTML_FILE&&!allFiles.some(f=>f.path==='index.html')){
    allFiles.unshift({path:'index.html',blob:HTML_FILE.blob,alias:''});
   }
-  const db=await idb();
-  await new Promise((ok,no)=>{const x=db.transaction(['meta','files'],'readwrite'),fs=x.objectStore('files');
-   if(allFiles.length){if(!EDIT||(PEND&&PEND.length))fs.delete(RNG(id));allFiles.forEach(f=>fs.put({p:f.path,b:f.blob,a:f.alias||''},id+'/'+f.path))}
-   x.objectStore('meta').put(g);x.oncomplete=ok;x.onerror=()=>no(x.error);x.onabort=()=>no(x.error);
-  });
+  
+  await saveGameRemote(g, allFiles);
+
   if(!EDIT)ALL.unshift(g);
   calcCats();
   const wasEdit=!!EDIT;closeUp();renderHead();
-  toast(wasEdit?'تم الحفظ ✅':(g.status==='pending'?'أُرسلت للمراجعة ⏳':'تم النشر 🎉'));
+  toast(wasEdit?'تم الحفظ في السحابة ✅':(g.status==='pending'?'أُرسلت للمراجعة ⏳':'تم النشر للجميع 🎉'));
   if(location.hash==='#game-'+id)route();else go('game-'+id);
- }catch(e){toast('فشل: '+((e&&e.message)||'ربما المساحة ممتلئة'))}
+ }catch(e){console.error(e);toast('فشل الرفع: '+((e&&e.message)||'خطأ في الاتصال'))}
  b.disabled=false;b.textContent=old;
 }
 
-/* ربط النموذج */
 const upBtn=$('#up');if(upBtn)upBtn.onclick=()=>openUp();
 const mxBtn=$('#mx');if(mxBtn)mxBtn.onclick=closeUp;
 const mdEl=$('#md');if(mdEl)mdEl.onclick=e=>{if(e.target.id==='md')closeUp()};
@@ -1146,7 +1063,7 @@ const ssf=$('#ssf');if(ssf)ssf.onchange=e=>addShots(e.target.files);
 const fpBtn=$('#fp');if(fpBtn)fpBtn.onclick=publish;
 
 /* ============================================================
-   الحسابات
+   الحسابات والمستخدمين (محلي فقط)
    ============================================================ */
 const UK='pv_users',SK='pv_session';
 const lsGet=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}};
