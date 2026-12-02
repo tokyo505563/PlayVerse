@@ -704,8 +704,21 @@ async function readSingleHtml(file){
    ============================================================ */
 const SHIM=`(function(){var M=__MAP__,B='https://pv.local/';
 function rp(t,m){try{parent.postMessage({pv:1,t:t,m:String(m).slice(0,400)},'*')}catch(e){}}
+var OU=window.URL;
+function FU(u,b){
+ var bs=(b===undefined||b===null)?null:String(b);
+ if(bs!==null&&/^(about:|blob:)/i.test(bs))b=B;
+ try{return new OU(u,b)}catch(e){
+  if(b===undefined||b===null){try{return new OU(u,B)}catch(e2){}}
+  rp('url-fail',String(u).slice(0,200)+' | base='+bs);throw e}
+}
+FU.prototype=OU.prototype;
+['createObjectURL','revokeObjectURL','canParse','parse'].forEach(function(k){if(OU[k])FU[k]=OU[k].bind(OU)});
+window.URL=FU;
+try{Object.defineProperty(document,'URL',{get:function(){return B+'index.html'},configurable:true})}catch(e){}
+try{Object.defineProperty(document,'documentURI',{get:function(){return B+'index.html'},configurable:true})}catch(e){}
 function R(u){try{if(u&&u.href)u=u.href;var a=new URL(u,B).href;if(a.indexOf(B)===0){var k=decodeURIComponent(a.slice(B.length).split('#')[0].split('?')[0]);if(M[k])return M[k];var bn=k.split('/').pop();if(M[bn])return M[bn];if(k)rp('missing',k)}}catch(e){}return u}
-addEventListener('error',function(e){var t=e.target;if(t&&t!==window&&(t.src||t.href))rp('load-fail',t.src||t.href);else rp('error',(e.message||'')+' @'+String(e.filename||'').slice(-60)+':'+(e.lineno||''))},true);
+addEventListener('error',function(e){var t=e.target;if(t&&t!==window&&(t.src||t.href))rp('load-fail',t.src||t.href);else rp('error',(e.message||'')+' @'+String(e.filename||'').slice(-60)+':'+(e.lineno||'')+(e.error&&e.error.stack?' | '+String(e.error.stack).slice(0,300):''))},true);
 addEventListener('unhandledrejection',function(e){var r=e.reason;rp('promise',(r&&r.message)||r)});
 var ce=console.error;console.error=function(){try{rp('console.error',[].slice.call(arguments).join(' '))}catch(x){}return ce.apply(console,arguments)};
 var cw=console.warn;console.warn=function(){try{rp('console.warn',[].slice.call(arguments).join(' '))}catch(x){}return cw.apply(console,arguments)};
