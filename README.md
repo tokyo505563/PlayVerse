@@ -700,25 +700,85 @@ async function readSingleHtml(file){
 }
 
 /* ============================================================
-   SHIM + تشغيل اللعبة
+   SHIM + تشغيل اللعبة (محسّن لإصلاح Invalid URL)
    ============================================================ */
-const SHIM=`(function(){var M=__MAP__,B='https://pv.local/';
+const SHIM=`(function(){
+var M=__MAP__,B='https://pv.local/';
 function rp(t,m){try{parent.postMessage({pv:1,t:t,m:String(m).slice(0,400)},'*')}catch(e){}}
+function safeUrl(u,b){
+ try{
+  if(b===undefined||b===null||b==='')b=B;
+  return new URL(u,b);
+ }catch(e){
+  try{
+   if(typeof u==='string'){
+    var c=u.replace(/[^\x20-\x7E]/g,'').trim();
+    if(c&&!c.startsWith('//'))return new URL(c,b);
+   }
+  }catch(e2){}
+  rp('url-fail',String(u).slice(0,200));
+  throw e;
+ }
+}
 var OU=window.URL;
 function FU(u,b){
- var bs=(b===undefined||b===null)?null:String(b);
+ var bs=(b===undefined||b===null||b==='')?null:String(b);
  if(bs!==null&&/^(about:|blob:)/i.test(bs))b=B;
- try{return new OU(u,b)}catch(e){
-  if(b===undefined||b===null){try{return new OU(u,B)}catch(e2){}}
-  rp('url-fail',String(u).slice(0,200)+' | base='+bs);throw e}
+ if(b===undefined||b===null||b==='')b=B;
+ try{return safeUrl(u,b)}catch(e){
+  if(b!==B){try{return safeUrl(u,B)}catch(e2){}}
+  throw e;
+ }
 }
 FU.prototype=OU.prototype;
-['createObjectURL','revokeObjectURL','canParse','parse'].forEach(function(k){if(OU[k])FU[k]=OU[k].bind(OU)});
+['createObjectURL','revokeObjectURL','canParse','parse'].forEach(function(k){if(OU[k]){try{FU[k]=OU[k].bind(OU)}catch(e){}}});
 window.URL=FU;
 try{Object.defineProperty(document,'URL',{get:function(){return B+'index.html'},configurable:true})}catch(e){}
 try{Object.defineProperty(document,'documentURI',{get:function(){return B+'index.html'},configurable:true})}catch(e){}
-function R(u){try{if(u&&u.href)u=u.href;var a=new URL(u,B).href;if(a.indexOf(B)===0){var k=decodeURIComponent(a.slice(B.length).split('#')[0].split('?')[0]);if(M[k])return M[k];var bn=k.split('/').pop();if(M[bn])return M[bn];if(k)rp('missing',k)}}catch(e){}return u}
-addEventListener('error',function(e){var t=e.target;if(t&&t!==window&&(t.src||t.href))rp('load-fail',t.src||t.href);else rp('error',(e.message||'')+' @'+String(e.filename||'').slice(-60)+':'+(e.lineno||'')+(e.error&&e.error.stack?' | '+String(e.error.stack).slice(0,300):''))},true);
+function R(u){
+ try{
+  if(!u)return u;
+  if(typeof u!=='string'){
+   if(u&&u.href)u=String(u.href);
+   else if(u&&u.url)u=String(u.url);
+   else return u;
+  }
+  if(typeof u!=='string')return u;
+  if(/^(data:|blob:|about:|javascript:|mailto:|tel:)/i.test(u))return u;
+  if(/^\/\//.test(u))u='https:'+u;
+  if(/^https?:\/\//i.test(u)){
+   if(u.indexOf(B)===0){
+    var k0=decodeURIComponent(u.slice(B.length).split('#')[0].split('?')[0]);
+    if(M[k0])return M[k0];
+    var bn0=k0.split('/').pop();
+    if(M[bn0])return M[bn0];
+   }
+   return u;
+  }
+  var a;
+  try{a=new URL(u,B).href}
+  catch(e){
+   try{a=new URL(String(u).replace(/[^\x20-\x7E]/g,''),B).href}
+   catch(e2){rp('url-skip',String(u).slice(0,200));return u}
+  }
+  if(a.indexOf(B)===0){
+   var k=decodeURIComponent(a.slice(B.length).split('#')[0].split('?')[0]);
+   if(M[k])return M[k];
+   var bn=k.split('/').pop();
+   if(M[bn])return M[bn];
+   if(k)rp('missing',k);
+  }
+  return u;
+ }catch(e){
+  rp('url-err',String(e)+' | u='+String(u).slice(0,120));
+  return u;
+ }
+}
+addEventListener('error',function(e){
+ var t=e.target;
+ if(t&&t!==window&&(t.src||t.href))rp('load-fail',t.src||t.href);
+ else rp('error',(e.message||'')+' @'+String(e.filename||'').slice(-60)+':'+(e.lineno||'')+(e.error&&e.error.stack?' | '+String(e.error.stack).slice(0,300):''));
+},true);
 addEventListener('unhandledrejection',function(e){var r=e.reason;rp('promise',(r&&r.message)||r)});
 var ce=console.error;console.error=function(){try{rp('console.error',[].slice.call(arguments).join(' '))}catch(x){}return ce.apply(console,arguments)};
 var cw=console.warn;console.warn=function(){try{rp('console.warn',[].slice.call(arguments).join(' '))}catch(x){}return cw.apply(console,arguments)};
@@ -801,6 +861,8 @@ async function launch(g,f){
   const ix=rows.find(r=>r.p==='index.html');
   if(!ix)throw new Error('index.html مفقود');
   const d=new DOMParser().parseFromString(await ix.b.text(),'text/html');
+  // إزالة أي base قديم قبل إضافة الجديد
+  d.querySelectorAll('base').forEach(b=>b.remove());
   d.querySelectorAll('[src],[href],[data-src],[poster]').forEach(el=>{
    ['src','href','data-src','poster'].forEach(attr=>{
     const v=el.getAttribute(attr);if(!v)return;
