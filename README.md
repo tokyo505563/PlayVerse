@@ -162,7 +162,7 @@ main:has(.gp){padding-inline:10px;padding-top:calc(70px + env(safe-area-inset-to
 .pcard .pl.pt{
   aspect-ratio:auto;
   width:140%;
-  height:calc(100vh - 135px);
+  height:calc(140vh - 135px);
   min-height:520px;
   max-height:none;
   max-width:140%;
