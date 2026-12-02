@@ -190,21 +190,34 @@ body:has(.gp) .gp{display:grid!important;grid-template-columns:180px minmax(0,1f
   body:has(.gp) aside{display:block!important}
   .pcard .pl,.pcard .pl.pt{height:75vh!important;min-height:360px!important}
 }
-/* ===== قوائم جانبية حول اللعبة ===== */
-body:has(.gp) main{padding:calc(66px + env(safe-area-inset-top,0px)) 12px 30px!important}
-body:has(.gp) .gp{display:grid!important;grid-template-columns:170px minmax(0,1fr) 170px!important;gap:12px;align-items:start;width:100%!important;max-width:none!important}
-.gp>.gm{min-width:0;width:100%!important}
+/* ===== إصلاح: الحاوية بعرض الشاشة كاملاً، القوائم على الأطراف ===== */
+body:has(.gp) aside{display:none!important}
+body:has(.gp) main{margin:0!important;max-width:none!important;width:100%!important;padding:calc(66px + env(safe-area-inset-top,0px)) 0 30px!important}
+body:has(.gp) .fade{max-width:none!important;width:100%!important}
+body:has(.gp) .gp{
+  display:grid!important;
+  grid-template-columns:170px minmax(0,1fr) 170px!important;
+  gap:12px;align-items:start;
+  box-sizing:border-box;
+  width:100vw!important;max-width:none!important;
+  margin:0 0 0 calc(50% - 50vw)!important;
+  padding:0 12px!important;
+}
+.gp>.gm{min-width:0;width:100%!important;max-width:none!important}
+.pcard .pl,.pcard .pl.pt{width:100%!important;max-width:none!important;height:calc(100vh - 125px)!important;min-height:560px!important;aspect-ratio:auto!important}
 .sd{display:flex!important;flex-direction:column;gap:12px;position:sticky;top:76px;max-height:calc(100vh - 90px);overflow-y:auto;scrollbar-width:none}
 .sd::-webkit-scrollbar{display:none}
 .sd .tile{flex:none}
-.sd .th{aspect-ratio:4/3;font-size:2.4rem}
-.pcard{border-radius:18px!important;border:1px solid var(--line)!important}
-.gm .box{margin-inline:0!important}
+.fade>footer{margin-inline:12px!important}
 @media(max-width:1000px){
-  body:has(.gp) .gp{grid-template-columns:1fr!important}
+  body:has(.gp) .gp{grid-template-columns:1fr!important;width:100%!important;margin:0!important}
   .gp>.gm{order:-1}
   .sd{flex-direction:row;position:static;max-height:none;overflow-x:auto}
   .sd .tile{flex:0 0 150px}
+}
+@media(max-width:820px){
+  body:has(.gp) aside{display:block!important}
+  .pcard .pl,.pcard .pl.pt{height:75vh!important;min-height:360px!important}
 }
 </style>
 </head>
