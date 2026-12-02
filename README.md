@@ -155,26 +155,30 @@ footer{margin-top:40px;padding-top:20px;border-top:1px solid var(--line);color:v
 .diag code{background:#2a1010;padding:1px 6px;border-radius:4px;color:#ffb4b4;font-size:.8rem}
 .warnbar{position:absolute;bottom:10px;left:10px;right:10px;background:#3a2a0d;border:1px solid #ffb454;border-radius:12px;padding:10px 14px;color:#ffd580;font-size:.82rem;z-index:5;display:flex;align-items:center;gap:10px}
 
-/* ===== مربع اللعبة بعرض الشاشة كاملاً ===== */
+/* ===== شاشة لعبة كبيرة بعرض الشاشة كاملاً ===== */
 body:has(.gp) aside{display:none!important}
-body:has(.gp) main{margin-right:0!important;padding-inline:0!important;max-width:none!important}
-.gp{max-width:none!important;width:100%;gap:14px}
-.pcard{border-radius:0!important;border-inline:0!important;width:100%}
-.pcard .pl,
-.pcard .pl.pt{
-  width:100%!important;
-  max-width:none!important;
-  height:calc(100vh - 118px)!important;
-  min-height:560px;
-  border-radius:0!important;
+body:has(.gp) main{margin:0!important;max-width:none!important;width:100%!important;padding:calc(66px + env(safe-area-inset-top,0px)) 0 30px!important}
+body:has(.gp) .fade{max-width:none!important;width:100%!important}
+.gp{display:block!important;width:100%!important;max-width:none!important;margin:0!important}
+.gp>div{width:100%!important;max-width:none!important}
+.pcard{width:100%!important;max-width:none!important;border-radius:0!important;border-inline:0!important}
+.pcard .pl,.pcard .pl.pt{
+  width:100%!important;max-width:none!important;
+  aspect-ratio:auto!important;
+  height:calc(100vh - 125px)!important;
+  min-height:560px!important;max-height:none!important;
+  border-radius:0!important;margin:0!important;
 }
-.pbar{padding-inline:18px}
-/* المحتوى تحت اللعبة يبقى بهوامش مريحة */
-.gp .box,.gp .side,.fade>footer{margin-inline:16px}
+.pcard .pl:fullscreen,.pcard .pl:-webkit-full-screen{width:100vw!important;height:100vh!important;min-height:0!important}
+.pcard .pl.fs-fallback{position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;min-height:0!important;z-index:9999!important}
+.pbar{padding:8px 20px!important}
+.gp .box,.gp .side,.fade>footer{margin-inline:20px!important}
+.side{width:auto!important}
+.side .ad{display:none}
+.side .grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))!important}
 @media(max-width:820px){
   body:has(.gp) aside{display:block!important}
-  body:has(.gp) main{padding-inline:0!important}
-  .pcard .pl,.pcard .pl.pt{height:75vh!important;min-height:360px}
+  .pcard .pl,.pcard .pl.pt{height:75vh!important;min-height:360px!important}
 }
 </style>
 </head>
