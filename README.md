@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -154,6 +155,25 @@ footer{margin-top:40px;padding-top:20px;border-top:1px solid var(--line);color:v
 .diag .btn{margin-top:8px;margin-inline-end:6px}
 .diag code{background:#2a1010;padding:1px 6px;border-radius:4px;color:#ffb4b4;font-size:.8rem}
 .warnbar{position:absolute;bottom:10px;left:10px;right:10px;background:#3a2a0d;border:1px solid #ffb454;border-radius:12px;padding:10px 14px;color:#ffd580;font-size:.82rem;z-index:5;display:flex;align-items:center;gap:10px}
+
+/* ===== شاشة لعبة كبيرة بستايل CrazyGames ===== */
+main:has(.gp){max-width:none;padding-inline:14px}
+.gp{grid-template-columns:minmax(0,1fr) 340px;max-width:2000px;gap:16px}
+.pcard{background:#0f1018;border:1px solid var(--line);border-radius:18px;overflow:hidden;box-shadow:0 24px 60px var(--glow)}
+.pcard .pl{aspect-ratio:16/9;width:100%;height:auto;min-height:0;max-height:calc(100vh - 150px);border-radius:0;border:0;box-shadow:none}
+.pcard .pl.pt{aspect-ratio:9/16;height:calc(100vh - 150px);max-height:none;width:auto;max-width:100%;margin-inline:auto}
+.pl:fullscreen,.pl:-webkit-full-screen{aspect-ratio:auto!important;max-height:none!important}
+.pbar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 14px;background:#0f1018;color:#fff;flex-wrap:wrap}
+.gtitle{display:flex;align-items:center;gap:10px;font-weight:800;font-size:1.05rem;min-width:0}
+.gtitle .gi{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:linear-gradient(135deg,var(--main),var(--main2));font-size:1.1rem;flex:none}
+.gtitle b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pbtns{display:flex;gap:8px;flex-wrap:wrap}
+.pb{min-width:44px;height:40px;padding:0 14px;border-radius:12px;background:#1c1e2e;color:#fff;display:inline-flex;align-items:center;justify-content:center;gap:6px;font-weight:700;font-size:.9rem;transition:.2s;border:1px solid transparent}
+.pb:hover{background:#2a2d45;border-color:var(--main)}
+.pb.on{border-color:var(--main2);color:var(--main2)}
+.pb.d:hover{border-color:#ff4d4d;color:#ff4d4d}
+@media(max-width:1000px){.gp{grid-template-columns:1fr}.pcard .pl{max-height:none}}
+@media(max-width:820px){.pcard .pl{min-height:0}.pcard .pl.pt{height:72vh}.pb{padding:0 10px}}
 </style>
 </head>
 <body>
@@ -412,9 +432,7 @@ async function loadSaved(){
   all.forEach(m=>{if(m&&m.id&&!ALL.some(g=>g.id===m.id))ALL.push(m)});
   calcCats();
  }catch(e){}
-}
-
-/* ============================================================
+}/* ============================================================
    ⭐ SHIM — كشف بدء التشغيل لمنع الإيقاف الخاطئ
    ============================================================ */
 const SHIM=`(function(){
@@ -685,7 +703,9 @@ function startWatchdog(g,f){
    if(pl)pl.dataset.started='1';
   }
  },500);
-}/* ============================================================
+}
+
+/* ============================================================
    العرض
    ============================================================ */
 function tile(g){
@@ -748,7 +768,7 @@ function list(t,l,msg){
 }
 
 /* ============================================================
-   ⭐ صفحة اللعبة — شاشة مكبّرة + زر ملء شاشة
+   ⭐ صفحة اللعبة — شاشة مكبّرة + شريط بستايل CrazyGames
    ============================================================ */
 function game(id){
  const g=ALL.find(x=>x.id===id);
@@ -757,21 +777,26 @@ function game(id){
  const l=S.likes[id],fv=S.fav.includes(id);
  const sim=GAMES.filter(x=>x.id!==id).sort((a,b)=>(b.cat===g.cat)-(a.cat===g.cat)).slice(0,6);
  app.innerHTML=`<div class="fade"><div class="gp"><div>
- <div class="pl ${g.ori==='p'?'pt':''}" id="pl">
-  <button id="fsFloat" title="ملء الشاشة" style="position:absolute;top:10px;left:10px;z-index:6;width:38px;height:38px;border-radius:10px;background:rgba(0,0,0,.6);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.2);color:#fff;font-size:1.1rem;cursor:pointer;display:none">⛶</button>
-  <div class="cover" id="cv" style="background:${g.thumb?`linear-gradient(rgba(0,0,0,.4),rgba(0,0,0,.7)),${bgOf(g)}`:grad(g)}">${g.thumb?'':`<div class="ic">${esc(g.emoji||'🎮')}</div>`}<h2>${esc(g.title)}</h2><button class="btn" id="go">▶ ابدأ اللعب</button></div>
+ <div class="pcard">
+  <div class="pl ${g.ori==='p'?'pt':''}" id="pl">
+   <button id="fsFloat" title="ملء الشاشة" style="position:absolute;top:10px;left:10px;z-index:6;width:38px;height:38px;border-radius:10px;background:rgba(0,0,0,.6);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.2);color:#fff;font-size:1.1rem;cursor:pointer;display:none">⛶</button>
+   <div class="cover" id="cv" style="background:${g.thumb?`linear-gradient(rgba(0,0,0,.4),rgba(0,0,0,.7)),${bgOf(g)}`:grad(g)}">${g.thumb?'':`<div class="ic">${esc(g.emoji||'🎮')}</div>`}<h2>${esc(g.title)}</h2><button class="btn" id="go">▶ ابدأ اللعب</button></div>
+  </div>
+  <div class="pbar">
+   <div class="gtitle"><span class="gi">${esc(g.emoji||'🎮')}</span><b>${esc(g.title)}</b></div>
+   <div class="pbtns">
+    <button class="pb ${l==1?'on':''}" id="lk" title="إعجاب">👍 <span>${fmt(Math.round((g.seed||0)/40)+(l==1?1:0))}</span></button>
+    <button class="pb ${l==-1?'on':''}" id="dl" title="لم تعجبني">👎</button>
+    <button class="pb ${fv?'on':''}" id="fv" title="المفضلة">${fv?'❤️':'🤍'}</button>
+    <button class="pb" id="sh" title="مشاركة">🔗</button>
+    <button class="pb" id="rl" title="إعادة">↻</button>
+    ${canManage(g)?'<button class="pb" id="eg" title="تعديل">✏️</button><button class="pb d" id="dg" title="حذف">🗑</button>':''}
+    <button class="pb" id="fs" title="ملء الشاشة">⛶</button>
+   </div>
+  </div>
  </div>
- <div class="bar">
-  <button class="btn g ${l==1?'on':''}" id="lk">👍 <span>${fmt(Math.round((g.seed||0)/40)+(l==1?1:0))}</span></button>
-  <button class="btn g ${l==-1?'on':''}" id="dl">👎</button>
-  <button class="btn g ${fv?'on':''}" id="fv">${fv?'❤️':'🤍'} مفضلة</button>
-  <button class="btn g" id="sh">🔗 مشاركة</button>
-  <button class="btn g" id="rl">↻ إعادة</button>
-  ${canManage(g)?'<button class="btn g" id="eg">✏️</button><button class="btn g d" id="dg">🗑</button>':''}
-  <button class="btn" id="fs" title="ملء الشاشة">⛶ ملء الشاشة</button>
- </div>
- <div class="box" id="glog" style="display:none"></div>
- <div class="box"><h3>عن ${esc(g.title)}</h3><p>${esc(g.desc||'')}</p>${g.long?`<p class="pre">${esc(g.long)}</p>`:''}<div class="stats"><span>🎮 <b>${fmt(plays(g))}</b></span><span>📂 <b>${esc(g.cat||'')}</b></span><span>👤 <b>${esc(g.author||'')}</b></span></div>
+ <div class="box" id="glog" style="display:none;margin-top:14px"></div>
+ <div class="box" style="margin-top:14px"><h3>عن ${esc(g.title)}</h3><p>${esc(g.desc||'')}</p>${g.long?`<p class="pre">${esc(g.long)}</p>`:''}<div class="stats"><span>🎮 <b>${fmt(plays(g))}</b></span><span>📂 <b>${esc(g.cat||'')}</b></span><span>👤 <b>${esc(g.author||'')}</b></span></div>
  ${(g.ctl&&g.ctl.length)||(g.tags&&g.tags.length)?`<div class="chips" style="margin-top:10px">${(g.ctl||[]).map(c=>`<span class="chip">${CTL[c]||c}</span>`).join('')}${(g.tags||[]).map(t=>`<span class="chip">#${esc(t)}</span>`).join('')}</div>`:''}</div>
  <div class="box"><h3>طريقة اللعب</h3><ul>${(g.how||[]).map(h=>`<li>${esc(h)}</li>`).join('')}</ul></div>
  </div>
@@ -871,9 +896,7 @@ window.addEventListener('message',e=>{
   if(g)showGameWarning(g,'Unity لم يبدأ بعد — جارٍ المحاولة...');
  }
 });
-const _lb=$('#lb');if(_lb)_lb.onclick=()=>_lb.style.display='none';
-
-/* ============================================================
+const _lb=$('#lb');if(_lb)_lb.onclick=()=>_lb.style.display='none';/* ============================================================
    التوجيه
    ============================================================ */
 let ROUTE_READY=false;
