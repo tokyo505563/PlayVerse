@@ -162,16 +162,16 @@ main:has(.gp){padding-inline:10px;padding-top:calc(70px + env(safe-area-inset-to
 .pcard .pl.pt{
   aspect-ratio:auto;
   width:140%;
-  height:calc(100vh - 135px);
+  height:calc(140vh - 135px);
   min-height:520px;
-  max-height:100;
+  max-height:none;
   max-width:140%;
 }
 .pcard .pl.pt{background:#000}
 .side{display:block}
 .side .ad{display:none}
 .side .grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
-@media(max-width:820px){
+@media(max-width:920px){
   .pcard .pl,.pcard .pl.pt{height:75vh;min-height:360px}
 }
 </style>
