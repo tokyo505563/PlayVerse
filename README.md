@@ -155,13 +155,13 @@ footer{margin-top:40px;padding-top:20px;border-top:1px solid var(--line);color:v
 .diag code{background:#2a1010;padding:1px 6px;border-radius:4px;color:#ffb4b4;font-size:.8rem}
 .warnbar{position:absolute;bottom:10px;left:10px;right:10px;background:#3a2a0d;border:1px solid #ffb454;border-radius:12px;padding:10px 14px;color:#ffd580;font-size:.82rem;z-index:5;display:flex;align-items:center;gap:10px}
 
-/* ===== شاشة لعبة كبيرة بعرض الشاشة كاملاً ===== */
+/* ===== اللعبة في الوسط + قوائم الألعاب على الجانبين ===== */
 body:has(.gp) aside{display:none!important}
-body:has(.gp) main{margin:0!important;max-width:none!important;width:100%!important;padding:calc(66px + env(safe-area-inset-top,0px)) 0 30px!important}
+body:has(.gp) main{margin:0!important;max-width:none!important;width:100%!important;padding:calc(66px + env(safe-area-inset-top,0px)) 14px 30px!important}
 body:has(.gp) .fade{max-width:none!important;width:100%!important}
-.gp{display:block!important;width:100%!important;max-width:none!important;margin:0!important}
-.gp>div{width:100%!important;max-width:none!important}
-.pcard{width:100%!important;max-width:none!important;border-radius:0!important;border-inline:0!important}
+body:has(.gp) .gp{display:grid!important;grid-template-columns:180px minmax(0,1fr) 180px;gap:14px;align-items:start;width:100%!important;max-width:none!important;margin:0!important}
+.gp>div{min-width:0}
+.pcard{width:100%!important;max-width:none!important;border-radius:18px!important;border:1px solid var(--line)!important}
 .pcard .pl,.pcard .pl.pt{
   width:100%!important;max-width:none!important;
   aspect-ratio:auto!important;
@@ -172,10 +172,18 @@ body:has(.gp) .fade{max-width:none!important;width:100%!important}
 .pcard .pl:fullscreen,.pcard .pl:-webkit-full-screen{width:100vw!important;height:100vh!important;min-height:0!important}
 .pcard .pl.fs-fallback{position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;min-height:0!important;z-index:9999!important}
 .pbar{padding:8px 20px!important}
-.gp .box,.gp .side,.fade>footer{margin-inline:20px!important}
-.side{width:auto!important}
-.side .ad{display:none}
-.side .grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))!important}
+.gm .box{margin-inline:0!important}
+.fade>footer{margin-inline:6px!important}
+.sd{display:flex;flex-direction:column;gap:12px;position:sticky;top:76px;max-height:calc(100vh - 90px);overflow-y:auto;scrollbar-width:none}
+.sd::-webkit-scrollbar{display:none}
+.sd .tile{flex:none}
+.sd .th{aspect-ratio:4/3;font-size:2.6rem}
+@media(max-width:1000px){
+  body:has(.gp) .gp{grid-template-columns:1fr!important}
+  .gp>.gm{order:-1}
+  .sd{flex-direction:row;position:static;max-height:none;overflow-x:auto}
+  .sd .tile{flex:0 0 150px}
+}
 @media(max-width:820px){
   body:has(.gp) aside{display:block!important}
   .pcard .pl,.pcard .pl.pt{height:75vh!important;min-height:360px!important}
