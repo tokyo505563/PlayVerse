@@ -171,8 +171,11 @@ main:has(.gp){max-width:none;padding-inline:14px}
 .pb:hover{background:#2a2d45;border-color:var(--main)}
 .pb.on{border-color:var(--main2);color:var(--main2)}
 .pb.d:hover{border-color:#ff4d4d;color:#ff4d4d}
-@media(max-width:1000px){.gp{grid-template-columns:1fr}.pcard .pl{max-height:none}}
-@media(max-width:820px){.pcard .pl{min-height:0}.pcard .pl.pt{height:72vh}.pb{padding:0 10px}}
+/* إخفاء القائمة اليمنى عند فتح اللعبة (على الكمبيوتر) */
+@media(min-width:821px){
+  body:has(.gp) aside{display:none}
+  body:has(.gp) main{margin-right:0;padding-inline:10px}
+}
 </style>
 </head>
 <body>
