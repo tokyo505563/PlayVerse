@@ -6,7 +6,9 @@
 <meta name="theme-color" content="#7c5cff">
 <title>PlayVerse - ألعاب مجانية</title>
 <meta name="description" content="ألعاب متصفح مجانية تعمل على الجوال والكمبيوتر بدون تحميل.">
+
 <style>
+   
 :root{--bg:#0d0e17;--side:#13141f;--card:#1a1c2b;--card2:#232640;--text:#f2f3fb;--muted:#8d92b0;--main:#7c5cff;--main2:#ff5c93;--line:#262944;--glow:rgba(124,92,255,.35);--r:16px}
 :root[data-theme=light]{--bg:#f3f4fb;--side:#fff;--card:#fff;--card2:#eceefa;--text:#161828;--muted:#6a6f8c;--line:#e0e3f2;--glow:rgba(124,92,255,.25)}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
@@ -187,6 +189,22 @@ body:has(.gp) .gp{display:grid!important;grid-template-columns:180px minmax(0,1f
 @media(max-width:820px){
   body:has(.gp) aside{display:block!important}
   .pcard .pl,.pcard .pl.pt{height:75vh!important;min-height:360px!important}
+}
+/* ===== قوائم جانبية حول اللعبة ===== */
+body:has(.gp) main{padding:calc(66px + env(safe-area-inset-top,0px)) 12px 30px!important}
+body:has(.gp) .gp{display:grid!important;grid-template-columns:170px minmax(0,1fr) 170px!important;gap:12px;align-items:start;width:100%!important;max-width:none!important}
+.gp>.gm{min-width:0;width:100%!important}
+.sd{display:flex!important;flex-direction:column;gap:12px;position:sticky;top:76px;max-height:calc(100vh - 90px);overflow-y:auto;scrollbar-width:none}
+.sd::-webkit-scrollbar{display:none}
+.sd .tile{flex:none}
+.sd .th{aspect-ratio:4/3;font-size:2.4rem}
+.pcard{border-radius:18px!important;border:1px solid var(--line)!important}
+.gm .box{margin-inline:0!important}
+@media(max-width:1000px){
+  body:has(.gp) .gp{grid-template-columns:1fr!important}
+  .gp>.gm{order:-1}
+  .sd{flex-direction:row;position:static;max-height:none;overflow-x:auto}
+  .sd .tile{flex:0 0 150px}
 }
 </style>
 </head>
@@ -789,8 +807,8 @@ function game(id){
  if(!g){home();return}
  document.title=g.title+" - "+SITE.name;
  const l=S.likes[id],fv=S.fav.includes(id);
- const sim=GAMES.filter(x=>x.id!==id).sort((a,b)=>(b.cat===g.cat)-(a.cat===g.cat)).slice(0,6);
- app.innerHTML=`<div class="fade"><div class="gp"><div>
+ const sim=GAMES.filter(x=>x.id!==id).sort((a,b)=>(b.cat===g.cat)-(a.cat===g.cat)).slice(0,8);
+ app.innerHTML=`<div class="fade"><div class="gp"><div class="sd">${sim.slice(0,4).map(tile).join('')}</div><div class="gm">
  <div class="pcard">
   <div class="pl ${g.ori==='p'?'pt':''}" id="pl">
    <button id="fsFloat" title="ملء الشاشة" style="position:absolute;top:10px;left:10px;z-index:6;width:38px;height:38px;border-radius:10px;background:rgba(0,0,0,.6);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.2);color:#fff;font-size:1.1rem;cursor:pointer;display:none">⛶</button>
@@ -813,8 +831,7 @@ function game(id){
  <div class="box" style="margin-top:14px"><h3>عن ${esc(g.title)}</h3><p>${esc(g.desc||'')}</p>${g.long?`<p class="pre">${esc(g.long)}</p>`:''}<div class="stats"><span>🎮 <b>${fmt(plays(g))}</b></span><span>📂 <b>${esc(g.cat||'')}</b></span><span>👤 <b>${esc(g.author||'')}</b></span></div>
  ${(g.ctl&&g.ctl.length)||(g.tags&&g.tags.length)?`<div class="chips" style="margin-top:10px">${(g.ctl||[]).map(c=>`<span class="chip">${CTL[c]||c}</span>`).join('')}${(g.tags||[]).map(t=>`<span class="chip">#${esc(t)}</span>`).join('')}</div>`:''}</div>
  <div class="box"><h3>طريقة اللعب</h3><ul>${(g.how||[]).map(h=>`<li>${esc(h)}</li>`).join('')}</ul></div>
- </div>
- <div class="side"><div class="ad">إعلان</div><div class="rh" style="margin-top:0"><h2>مشابهة</h2></div><div class="grid">${sim.map(tile).join('')}</div></div></div>${foot()}</div>`;
+ </div><div class="sd">${sim.slice(4,8).map(tile).join('')}</div></div>${foot()}</div>`;
 
  const pl=$('#pl');let started=0;
  const start=async()=>{
@@ -843,7 +860,6 @@ function game(id){
   }
  };
 
- // ⭐ ملء الشاشة الحقيقي + fallback iOS
  const toggleFS=async()=>{
   if(!started)await start();
   await sleep(100);
