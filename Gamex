@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -403,17 +402,25 @@ function brLoad(src){
  BR_CACHE.set(src.id,pr);
  return pr;
 }
-async function unbr(b){
+const brCheck=p=>/\.wasm$/i.test(p)?(u=>u[0]===0&&u[1]===0x61&&u[2]===0x73&&u[3]===0x6d):((/\.data$/i.test(p)&&(!p.includes('/')||/^Build\//i.test(p)))?(u=>u[0]===0x55&&u[1]===0x6e&&u[2]===0x69):null);
+async function unbr(b,check){
  if(window.DecompressionStream){
   try{return await new Response(b.stream().pipeThrough(new DecompressionStream('brotli'))).blob()}
   catch(e){/* غير مدعوم في هذا المتصفح */}
  }
  const buf=new Uint8Array(await b.arrayBuffer());
- if(BRDEC){return new Blob([BRDEC(buf)])}
+ if(BRDEC){
+  try{const o=BRDEC(buf);if(o&&o.length&&(!check||check(o)))return new Blob([o])}catch(e){console.warn('brotli cached',e)}
+  BRDEC=null;
+ }
  const errs=[];
  for(const s of BR_SRCS){
-  try{const f=await brLoad(s);const out=f(buf);if(!out||!out.length)throw new Error('ناتج فارغ');BRDEC=f;return new Blob([out])}
-  catch(e){console.warn('brotli',s.id,e);errs.push(s.id+': '+((e&&e.message)||e))}
+  try{
+   const f=await brLoad(s);const out=f(buf);
+   if(!out||!out.length)throw new Error('ناتج فارغ');
+   if(check&&!check(out))throw new Error('ناتج غير صالح');
+   BRDEC=f;return new Blob([out]);
+  }catch(e){console.warn('brotli',s.id,e);errs.push(s.id+': '+((e&&e.message)||e))}
  }
  throw new Error(errs.join(' | '));
 }
@@ -560,6 +567,7 @@ function game(id){
   ${canManage(g)?'<button class="btn g" id="eg">✏️</button><button class="btn g d" id="dg">🗑</button>':''}
   <button class="btn" id="fs">⛶ ملء</button>
  </div>
+ <div class="box" id="glog" style="display:none"></div>
  <div class="box"><h3>عن ${esc(g.title)}</h3><p>${esc(g.desc||'')}</p>${g.long?`<p class="pre">${esc(g.long)}</p>`:''}<div class="stats"><span>🎮 <b>${fmt(plays(g))}</b></span><span>📂 <b>${esc(g.cat||'')}</b></span><span>👤 <b>${esc(g.author||'')}</b></span></div>
  ${(g.ctl&&g.ctl.length)||(g.tags&&g.tags.length)?`<div class="chips" style="margin-top:10px">${(g.ctl||[]).map(c=>`<span class="chip">${CTL[c]||c}</span>`).join('')}${(g.tags||[]).map(t=>`<span class="chip">#${esc(t)}</span>`).join('')}</div>`:''}</div>
  ${g.shots&&g.shots.length?`<div class="box"><h3>لقطات</h3><div class="shots">${g.shots.map(s=>`<img src="${esc(s)}" alt="">`).join('')}</div></div>`:''}
@@ -575,13 +583,14 @@ function game(id){
     pl.innerHTML=`<div class="diag"><h4>⚠️ تعذر تشغيل اللعبة</h4><p>${esc(result.reason)}</p>${result.fixes&&result.fixes.length?`<ul>${result.fixes.map(f=>`<li class="fix">${esc(f)}</li>`).join('')}</ul>`:''}<p style="margin-top:10px"><button class="btn g" onclick="location.reload()">↻ إعادة</button> <button class="btn" onclick="location.hash=''">← الرئيسية</button></p></div>`;
     return;
    }
+   if(result.fixes&&result.fixes.length)toast(result.fixes[0]);
   }
   const f=document.createElement('iframe');
   f.allowFullscreen=true;
   f.allow='autoplay; fullscreen; gamepad';
   f.title=g.title;
-  f.setAttribute('loading','lazy');
   pl.querySelector('iframe')?.remove();
+  GLOG.length=0;GFRAME=f;renderGlog();
   pl.prepend(f);
   if(g.up)launch(g,f);
   else if(g.demo&&DEMOS[g.demo])f.srcdoc=DEMOS[g.demo];
@@ -610,6 +619,17 @@ function game(id){
  document.querySelectorAll('.shots img').forEach(i=>i.onclick=()=>{$('#lb img').src=i.src;$('#lb').style.display='grid'});
  window.scrollTo(0,0);
 }
+const GLOG=[];let GFRAME=null;
+function renderGlog(){
+ const el=$('#glog');if(!el)return;
+ el.style.display=GLOG.length?'block':'none';
+ el.innerHTML=`<h3>🛠 سجل اللعبة (${GLOG.length})</h3>`+GLOG.slice(-25).map(x=>`<div style="font-size:.78rem;direction:ltr;text-align:left;word-break:break-all;color:${x.t==='console.warn'?'#ffb454':x.t==='info'?'#7fdc9a':'#ff8b8b'}">[${esc(x.t)}] ${esc(x.m)}</div>`).join('');
+}
+window.addEventListener('message',e=>{
+ const d=e.data;if(!d||d.pv!==1)return;
+ if(GFRAME&&e.source!==GFRAME.contentWindow)return;
+ GLOG.push(d);if(GLOG.length>60)GLOG.shift();renderGlog();
+});
 const _lb=$('#lb');if(_lb)_lb.onclick=()=>_lb.style.display='none';
 
 /* ============================================================
@@ -683,11 +703,24 @@ async function readSingleHtml(file){
    SHIM + تشغيل اللعبة
    ============================================================ */
 const SHIM=`(function(){var M=__MAP__,B='https://pv.local/';
-function R(u){try{if(u&&u.href)u=u.href;var a=new URL(u,B).href;if(a.indexOf(B)===0){var k=decodeURIComponent(a.slice(B.length).split('#')[0].split('?')[0]);if(M[k])return M[k];var bn=k.split('/').pop();if(M[bn])return M[bn]}}catch(e){}return u}
-var F=window.fetch;window.fetch=function(u,o){if(u instanceof Request)u=new Request(R(u.url),u);else u=R(u);return F.call(this,u,o)};
+function rp(t,m){try{parent.postMessage({pv:1,t:t,m:String(m).slice(0,400)},'*')}catch(e){}}
+function R(u){try{if(u&&u.href)u=u.href;var a=new URL(u,B).href;if(a.indexOf(B)===0){var k=decodeURIComponent(a.slice(B.length).split('#')[0].split('?')[0]);if(M[k])return M[k];var bn=k.split('/').pop();if(M[bn])return M[bn];if(k)rp('missing',k)}}catch(e){}return u}
+addEventListener('error',function(e){var t=e.target;if(t&&t!==window&&(t.src||t.href))rp('load-fail',t.src||t.href);else rp('error',(e.message||'')+' @'+String(e.filename||'').slice(-60)+':'+(e.lineno||''))},true);
+addEventListener('unhandledrejection',function(e){var r=e.reason;rp('promise',(r&&r.message)||r)});
+var ce=console.error;console.error=function(){try{rp('console.error',[].slice.call(arguments).join(' '))}catch(x){}return ce.apply(console,arguments)};
+var cw=console.warn;console.warn=function(){try{rp('console.warn',[].slice.call(arguments).join(' '))}catch(x){}return cw.apply(console,arguments)};
+var F=window.fetch;window.fetch=function(u,o){
+ var isReq=(typeof Request!=='undefined')&&(u instanceof Request);
+ var url=isReq?u.url:((u&&u.href)||u);
+ var meth=String((o&&o.method)||(isReq&&u.method)||'GET').toUpperCase();
+ var r=R(url);
+ if(meth==='HEAD'&&r!==url){return Promise.resolve(new Response(null,{status:200,headers:{'Content-Type':'application/octet-stream'}}))}
+ var arg=(r===url)?u:(isReq?new Request(r,u):r);
+ return F.call(this,arg,o).then(function(x){if(!x.ok)rp('http',x.status+' '+url);return x},function(e){rp('fetch-fail',url+' : '+e);throw e})};
 var XO=XMLHttpRequest.prototype.open;XMLHttpRequest.prototype.open=function(m,u){var a=[].slice.call(arguments);a[1]=R(u);return XO.apply(this,a)};
 [[HTMLScriptElement,'src'],[HTMLImageElement,'src'],[HTMLMediaElement,'src'],[HTMLSourceElement,'src'],[HTMLLinkElement,'href'],[HTMLIFrameElement,'src']].forEach(function(p){var d=Object.getOwnPropertyDescriptor(p[0].prototype,p[1]);if(!d)return;Object.defineProperty(p[0].prototype,p[1],{get:d.get,set:function(v){d.set.call(this,R(v))},configurable:true})});
-var SA=Element.prototype.setAttribute;Element.prototype.setAttribute=function(n,v){if(n==='src'||n==='href')v=R(v);return SA.call(this,n,v)};})();`;
+var SA=Element.prototype.setAttribute;Element.prototype.setAttribute=function(n,v){if(n==='src'||n==='href')v=R(v);return SA.call(this,n,v)};
+rp('info','shim ok');})();`;
 
 function norm(base,u){
  if(!u||/^(data:|blob:|https?:|file:|\/\/|#|javascript:|mailto:)/i.test(u))return null;
@@ -867,7 +900,7 @@ async function processOne(path,blob){
  try{
   const head=new Uint8Array(await blob.slice(0,16).arrayBuffer());
   if(/\.br$/i.test(path)){
-   try{blob=await unbr(blob);alias=path;path=path.slice(0,-3)}
+   try{blob=await unbr(blob,brCheck(path.slice(0,-3)));alias=path;path=path.slice(0,-3)}
    catch(e){WARN.push('تعذر فك Brotli: '+path+' ('+((e&&e.message)||e).slice(0,160)+')')}
   }else if(/\.gz$/i.test(path)){
    try{blob=await gunzip(blob);alias=path;path=path.slice(0,-3)}
