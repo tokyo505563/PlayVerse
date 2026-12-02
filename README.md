@@ -153,6 +153,7 @@ footer{margin-top:40px;padding-top:20px;border-top:1px solid var(--line);color:v
 .diag ul{padding-right:18px;margin:6px 0}.diag li{margin:4px 0;color:#ffb4b4}
 .diag .fix{color:#8f8;font-weight:600}
 .diag .btn{margin-top:8px;margin-inline-end:6px}
+.diag code{background:#2a1010;padding:1px 6px;border-radius:4px;color:#ffb4b4;font-size:.8rem}
 </style>
 </head>
 <body>
@@ -206,13 +207,11 @@ footer{margin-top:40px;padding-top:20px;border-top:1px solid var(--line);color:v
    <button class="btn" id="fp" style="width:100%;margin-top:16px;padding:13px">🔍 فحص ونشر اللعبة</button>
   </div>
  </div>
- <p class="note">⚠️ يتم فحص اللعبة تلقائياً. الألعاب تُحفظ في متصفحك فقط. لضمان عمل Unity WebGL، استخدم خادماً محلياً مثل <b>unity-serve</b>.</p>
+ <p class="note">⚠️ يتم فحص اللعبة تلقائياً. الألعاب تُحفظ في متصفحك فقط. لضمان عمل Unity WebGL، افتح الموقع عبر HTTPS أو localhost.</p>
 </div></div>
 <div id='ck'><span>🍪 نستخدم ملفات تعريف الارتباط. <a href='#privacy'>سياسة الخصوصية</a></span><button class='btn' id='cka' style='padding:7px 16px;font-size:.82rem'>موافق</button></div>
 <div id="lb"><img alt=""></div>
-<div id="toast"></div>
-
-<script>
+<div id="toast"></div><script>
 'use strict';
 
 /* ============================================================
@@ -291,7 +290,6 @@ function calcCats(){
  CATS=[...new Set(GAMES.map(g=>g.cat).filter(Boolean))];
 }
 
-/* Toast محسّن — يمنع التراكم */
 let toastTimer=null;
 function toast(m){
  const t=$('#toast');if(!t)return;
@@ -339,13 +337,6 @@ const MT={html:'text/html',htm:'text/html',js:'text/javascript',mjs:'text/javasc
 const mime=p=>MT[String(p||'').toLowerCase().split('.').pop()]||'application/octet-stream';
 
 const isGzip=h=>h&&h.length>=2&&h[0]===0x1f&&h[1]===0x8b;
-function looksCompressed(h){
- if(!h||h.length<2)return null;
- if(isGzip(h))return 'gzip';
- const hints=[0x0B,0x1B,0x21,0x5B,0x8B,0x9B,0xCB,0xDB];
- if(hints.includes(h[0]))return 'brotli';
- return null;
-}
 
 /* ============================================================
    تحميل السكربتات + فك الضغط
@@ -371,16 +362,12 @@ async function gunzip(b){
  catch(e){throw new Error('Gzip: '+e.message)}
 }
 
-/* ===== فك Brotli: عدة مصادر، يجرّبها بالترتيب حتى ينجح أحدها ===== */
 const wasmSrc=(host,v)=>({t:'wasm',id:host+v,js:`https://${host}/brotli-wasm@${v}/pkg.web/brotli_wasm.js`,wasm:`https://${host}/brotli-wasm@${v}/pkg.web/brotli_wasm_bg.wasm`});
 const BR_SRCS=[
  wasmSrc('cdn.jsdelivr.net/npm','3.0.1'),
  wasmSrc('unpkg.com','3.0.1'),
  wasmSrc('cdn.jsdelivr.net/npm','2.0.1'),
- wasmSrc('unpkg.com','2.0.1'),
- wasmSrc('cdn.jsdelivr.net/npm','1.3.1'),
- {t:'js',id:'gh-decode',url:'https://cdn.jsdelivr.net/gh/google/brotli@1.0.9/js/decode.min.js'},
- {t:'js',id:'npm-decode',url:'https://cdn.jsdelivr.net/npm/brotli@1.3.2/build/decode.min.js'}
+ {t:'js',id:'gh-decode',url:'https://cdn.jsdelivr.net/gh/google/brotli@1.0.9/js/decode.min.js'}
 ];
 const BR_CACHE=new Map();
 let BRDEC=null;
@@ -406,7 +393,7 @@ const brCheck=p=>/\.wasm$/i.test(p)?(u=>u[0]===0&&u[1]===0x61&&u[2]===0x73&&u[3]
 async function unbr(b,check){
  if(window.DecompressionStream){
   try{return await new Response(b.stream().pipeThrough(new DecompressionStream('brotli'))).blob()}
-  catch(e){/* غير مدعوم في هذا المتصفح */}
+  catch(e){/* غير مدعوم */}
  }
  const buf=new Uint8Array(await b.arrayBuffer());
  if(BRDEC){
@@ -464,12 +451,283 @@ async function loadSaved(){
 }
 
 /* ============================================================
+   SHIM — لا يدمّر URL الأصلي
+   ============================================================ */
+const SHIM=`(function(){
+var M=__MAP__,B='https://pv.local/';
+function rp(t,m){try{parent.postMessage({pv:1,t:t,m:String(m).slice(0,400)},'*')}catch(e){}}
+window.__pv_started=false;
+
+// استقبال أخطاء اللعبة
+window.addEventListener('error',function(e){
+  rp('unity-error',(e.message||'')+' @ '+String(e.filename||'').slice(-60)+':'+(e.lineno||''));
+  if(e.error&&e.error.stack)rp('unity-stack',String(e.error.stack).slice(0,500));
+},true);
+window.addEventListener('unhandledrejection',function(e){
+  rp('unity-promise',String((e.reason&&e.reason.message)||e.reason).slice(0,400));
+});
+setTimeout(function(){
+  if(!window.__pv_started&&/createUnityInstance/.test(document.documentElement.innerHTML)){
+    rp('unity-timeout','Unity لم يبدأ خلال 6 ثوان');
+  }
+},6000);
+
+// استبدال آمن لـ URL: يحافظ على الدوال الأصلية
+var _URL=window.URL;
+var FU=function(u,b){
+  try{return new _URL(u,(b===undefined||b===null||b==='')?B:b)}
+  catch(e){
+    try{
+      if(typeof u==='string'){
+        var c=u.replace(/[^\\x20-\\x7E]/g,'').trim();
+        if(c&&c.indexOf('//')!==0)return new _URL(c,B);
+      }
+    }catch(e2){}
+    rp('url-fail',String(u).slice(0,200));
+    throw e;
+  }
+};
+FU.prototype=_URL.prototype;
+['createObjectURL','revokeObjectURL','canParse','parse'].forEach(function(k){
+  if(_URL[k]){try{FU[k]=_URL[k].bind(_URL)}catch(e){}}
+});
+window.URL=FU;
+
+function R(u){
+ try{
+  if(!u)return u;
+  if(typeof u!=='string'){
+   if(u&&u.href)u=String(u.href);
+   else if(u&&u.url)u=String(u.url);
+   else return u;
+  }
+  if(/^(data:|blob:|about:|javascript:|mailto:|tel:)/i.test(u))return u;
+  if(/^\\/\\//.test(u))u='https:'+u;
+  if(/^https?:\\/\\//i.test(u)){
+   if(u.indexOf(B)===0){
+    var k0=decodeURIComponent(u.slice(B.length).split('#')[0].split('?')[0]);
+    if(M[k0])return M[k0];
+    var bn0=k0.split('/').pop();
+    if(M[bn0])return M[bn0];
+   }
+   return u;
+  }
+  var a;
+  try{a=new _URL(u,B).href}
+  catch(e){
+   try{a=new _URL(String(u).replace(/[^\\x20-\\x7E]/g,''),B).href}
+   catch(e2){rp('url-skip',String(u).slice(0,200));return u}
+  }
+  if(a.indexOf(B)===0){
+   var k=decodeURIComponent(a.slice(B.length).split('#')[0].split('?')[0]);
+   if(M[k])return M[k];
+   var bn=k.split('/').pop();
+   if(M[bn])return M[bn];
+   if(k)rp('missing',k);
+  }
+  return u;
+ }catch(e){
+  rp('url-err',String(e)+' | u='+String(u).slice(0,120));
+  return u;
+ }
+}
+
+addEventListener('error',function(e){
+ var t=e.target;
+ if(t&&t!==window&&(t.src||t.href))rp('load-fail',t.src||t.href);
+},true);
+
+var ce=console.error;console.error=function(){try{rp('console.error',[].slice.call(arguments).join(' '))}catch(x){}return ce.apply(console,arguments)};
+var cw=console.warn;console.warn=function(){try{rp('console.warn',[].slice.call(arguments).join(' '))}catch(x){}return cw.apply(console,arguments)};
+
+var F=window.fetch;window.fetch=function(u,o){
+ var isReq=(typeof Request!=='undefined')&&(u instanceof Request);
+ var url=isReq?u.url:((u&&u.href)||u);
+ var meth=String((o&&o.method)||(isReq&&u.method)||'GET').toUpperCase();
+ var r=R(url);
+ if(meth==='HEAD'&&r!==url){return Promise.resolve(new Response(null,{status:200,headers:{'Content-Type':'application/octet-stream'}}))}
+ var arg=(r===url)?u:(isReq?new Request(r,u):r);
+ return F.call(this,arg,o).then(function(x){if(!x.ok)rp('http',x.status+' '+url);return x},function(e){rp('fetch-fail',url+' : '+e);throw e})};
+var XO=XMLHttpRequest.prototype.open;XMLHttpRequest.prototype.open=function(m,u){var a=[].slice.call(arguments);a[1]=R(u);return XO.apply(this,a)};
+[[HTMLScriptElement,'src'],[HTMLImageElement,'src'],[HTMLMediaElement,'src'],[HTMLSourceElement,'src'],[HTMLLinkElement,'href'],[HTMLIFrameElement,'src']].forEach(function(p){var d=Object.getOwnPropertyDescriptor(p[0].prototype,p[1]);if(!d)return;Object.defineProperty(p[0].prototype,p[1],{get:d.get,set:function(v){d.set.call(this,R(v))},configurable:true})});
+var SA=Element.prototype.setAttribute;Element.prototype.setAttribute=function(n,v){if(n==='src'||n==='href')v=R(v);return SA.call(this,n,v)};
+rp('info','shim ok');})();`;
+
+function norm(base,u){
+ if(!u||/^(data:|blob:|https?:|file:|\/\/|#|javascript:|mailto:)/i.test(u))return null;
+ try{u=decodeURIComponent(u.split('#')[0].split('?')[0])}catch(e){}
+ u=u.replace(/^\.\//,'');
+ const parts=(u[0]==='/'?[]:base.split('/').slice(0,-1)).concat(u.split('/')),o=[];
+ parts.forEach(p=>{if(p==='..')o.pop();else if(p&&p!=='.')o.push(p)});
+ return o.join('/');
+}
+const pick=(map,k)=>k?(map[k]||map[k.split('/').pop()]||null):null;
+const fixCss=(t,path,map)=>t.replace(/url\(\s*(['"]?)([^)'"]+)\1\s*\)/g,(m,q,u)=>{const r=pick(map,norm(path,u));return r?`url("${r}")`:m});
+
+let BLOBS=[];
+function clearBlobs(){BLOBS.forEach(u=>{try{URL.revokeObjectURL(u)}catch(e){}});BLOBS=[]}
+addEventListener('beforeunload',clearBlobs);
+
+/* ============================================================
+   التشخيص الذكي
+   ============================================================ */
+async function diagnose(g){
+ try{
+  const db=await idb();
+  const rows=await new Promise(ok=>{const r=db.transaction('files').objectStore('files').getAll(RNG(g.id));r.onsuccess=()=>ok(r.result||[]);r.onerror=()=>ok([])});
+  if(!rows.length)return{ok:false,reason:'لم يتم العثور على ملفات اللعبة.',fixes:['احذف اللعبة وأعد رفعها.','تأكد من رفع index.html وملفات اللعبة.']};
+  const html=rows.find(r=>r.p==='index.html');
+  if(!html)return{ok:false,reason:'index.html مفقود.',fixes:['أعد الرفع مع التأكد من اختيار ملف HTML.']};
+  const htmlText=await html.b.text();
+  const isUnity=htmlText.includes('createUnityInstance');
+  if(isUnity){
+   // استخرج الملفات المطلوبة من config
+   const required=[];
+   const m1=htmlText.match(/dataUrl\s*:\s*["']([^"']+)["']/);
+   const m2=htmlText.match(/wasmUrl\s*:\s*["']([^"']+)["']/);
+   const m3=htmlText.match(/frameworkUrl\s*:\s*["']([^"']+)["']/);
+   if(m1)required.push(m1[1].replace(/^.*\//,''));
+   if(m2)required.push(m2[1].replace(/^.*\//,''));
+   if(m3)required.push(m3[1].replace(/^.*\//,''));
+   if(!required.length)required.push('.loader.js','.data','.wasm','framework.js');
+   const missing=required.filter(name=>!rows.some(r=>r.p.endsWith(name)||r.p.includes(name)));
+   if(missing.length){
+    return{ok:false,reason:'ملفات Unity WebGL ناقصة',fixes:missing.map(m=>'❌ مفقود: '+m).concat([
+     '📦 ارفع مجلد Build كاملاً (وليس index.html فقط).',
+     '🗜️ لا ترفع ملفات .br أو .gz — النظام يفكها لكنها قد تفشل.'
+    ])};
+   }
+   if(location.protocol!=='https:'&&!['localhost','127.0.0.1'].includes(location.hostname)){
+    return{ok:true,reason:'',fixes:['💡 افتح الموقع عبر HTTPS لتشغيل Unity WebGL بشكل موثوق.']};
+   }
+  }
+  return{ok:true};
+ }catch(e){
+  return{ok:false,reason:'خطأ في التشخيص: '+e.message,fixes:[]};
+ }
+}
+
+/* ============================================================
+   ⭐ التشغيل المُصلَح — Blob URL بدل srcdoc
+   ============================================================ */
+async function launch(g,f){
+ try{
+  clearBlobs();
+  GLOG.length=0;
+  const db=await idb();
+  const rows=await new Promise(ok=>{const r=db.transaction('files').objectStore('files').getAll(RNG(g.id));r.onsuccess=()=>ok(r.result||[]);r.onerror=()=>ok([])});
+  if(!rows.length)throw new Error('ملفات اللعبة مفقودة');
+
+  const map={};
+  const mk=(b,t)=>{const u=URL.createObjectURL(new Blob([b],{type:t}));BLOBS.push(u);return u};
+  rows.filter(r=>!/\.(html?|css)$/i.test(r.p)).forEach(r=>{const u=mk(r.b,mime(r.p));map[r.p]=u;if(r.a)map[r.a]=u});
+  for(const r of rows.filter(r=>/\.css$/i.test(r.p))){
+   const txt=await r.b.text();
+   map[r.p]=mk(fixCss(txt,r.p,map),'text/css');
+  }
+  const ix=rows.find(r=>r.p==='index.html');
+  if(!ix)throw new Error('index.html مفقود');
+
+  const d=new DOMParser().parseFromString(await ix.b.text(),'text/html');
+  d.querySelectorAll('base').forEach(b=>b.remove());
+  d.querySelectorAll('[src],[href],[data-src],[poster]').forEach(el=>{
+   ['src','href','data-src','poster'].forEach(attr=>{
+    const v=el.getAttribute(attr);if(!v)return;
+    const r=pick(map,norm('index.html',v));if(r)el.setAttribute(attr,r);
+   });
+  });
+  d.querySelectorAll('style').forEach(s=>{s.textContent=fixCss(s.textContent,'index.html',map)});
+
+  const base=d.createElement('base');
+  base.href='https://pv.local/';
+  const shim=d.createElement('script');
+  shim.textContent=SHIM.replace('__MAP__',()=>JSON.stringify(map).replace(/</g,'\\u003c'));
+  d.head.prepend(shim);
+  d.head.prepend(base);
+
+  // ⭐ الإصلاح الأهم: Blob URL بدل srcdoc
+  const html='<!DOCTYPE html>'+d.documentElement.outerHTML;
+  const blobUrl=URL.createObjectURL(new Blob([html],{type:'text/html'}));
+  BLOBS.push(blobUrl);
+
+  f.removeAttribute('srcdoc');
+  f.src=blobUrl;
+  f.style.display='block';
+
+  f.onerror=()=>showGameFail(g,'تعذر تحميل إطار اللعبة');
+  startWatchdog(g,f);
+ }catch(e){
+  console.error('launch',e);
+  showGameFail(g,e.message);
+ }
+}
+
+/* ============================================================
+   عرض فشل التشغيل — لوحة "لماذا لا تعمل اللعبة؟"
+   ============================================================ */
+function showGameFail(g,reason){
+ const pl=document.getElementById('pl');
+ if(!pl)return;
+ pl.innerHTML=renderFailPanel(g,reason);
+ document.getElementById('retryBtn')?.addEventListener('click',()=>{
+  const f=document.createElement('iframe');
+  f.allowFullscreen=true;
+  f.allow='autoplay; fullscreen; gamepad';
+  f.title=g.title;
+  f.style.cssText='width:100%;height:100%;border:0;display:block;background:#000';
+  pl.innerHTML='';
+  pl.appendChild(f);
+  GFRAME=f;
+  launch(g,f);
+ });
+}
+
+function renderFailPanel(g,reason){
+ const checks=g.up?`
+    <li>📄 <b>index.html</b> موجود في الجذر؟</li>
+    <li>📦 مجلد <b>Build/</b> يحتوي <code>*.loader.js</code> و <code>*.data</code> و <code>*.wasm</code>؟</li>
+    <li>🔒 الموقع يعمل على <b>HTTPS</b> أو <b>localhost</b>؟ (Unity WebGL يرفض HTTP)</li>
+    <li>🧠 المتصفح يدعم <b>WebAssembly</b>؟ (حدّث Chrome/Firefox/Edge)</li>
+    <li>🗜️ لا توجد ملفات <code>.br</code> / <code>.gz</code> لم تُفك بنجاح؟</li>
+    <li>🚫 لا توجد أخطاء CORS أو حجب من مانع الإعلانات؟</li>
+  `:`<li>هذه لعبة تجريبية مدمجة — أبلغ عن الخطأ.</li>`;
+ return `<div class="diag">
+    <h4>⚠️ اللعبة لا تعمل</h4>
+    <p><b>السبب:</b> ${esc(reason||'غير معروف')}</p>
+    <p style="margin-top:8px"><b>قائمة التحقق:</b></p>
+    <ul>${checks}</ul>
+    <p style="margin-top:10px">💡 <b>حلول سريعة:</b></p>
+    <ul>
+      <li>أعد رفع <b>مجلد اللعبة كاملاً</b> (وليس index.html فقط).</li>
+      <li>استخدم <b>Chrome</b> أو <b>Edge</b> المحدّث.</li>
+      <li>افتح Developer Tools (F12) → Console لرؤية الخطأ الحقيقي.</li>
+      <li>جرّب رفع اللعبة كملف <b>.zip</b> بدل مجلد.</li>
+    </ul>
+    <button class="btn" id="retryBtn">↻ إعادة المحاولة</button>
+    <button class="btn g" onclick="location.hash=''">← الرئيسية</button>
+  </div>`;
+}
+
+function startWatchdog(g,f){
+ let fired=false;
+ const t=setTimeout(()=>{
+  if(fired)return;
+  fired=true;
+  if(!GLOG.length){
+   showGameFail(g,'لا استجابة من اللعبة (شاشة سوداء محتملة) — لم يصل أي سجل خلال 8 ثوان');
+  }
+ },8000);
+ const iv=setInterval(()=>{
+  if(GLOG.length){fired=true;clearTimeout(t);clearInterval(iv);}
+ },500);
+}/* ============================================================
    عرض الألعاب والواجهة الرئيسية
    ============================================================ */
 function tile(g){
  const img=g.thumb?`<img src="${esc(g.thumb)}" alt="${esc(g.title)}" loading="lazy">`:'';
  return `<a class="tile" href="#game-${esc(g.id)}"><div class="th" style="background:${grad(g)}">${img}${g.thumb?'':`<em>${esc(g.emoji||'🎮')}</em>`}</div>${isHot(g)?'<span class="badge">🔥 رائج</span>':isNew(g)?'<span class="badge">جديد</span>':''}<div class="nm">${esc(g.title)}<small>${esc(g.cat||'لعبة')} • ${fmt(plays(g))}</small></div></a>`;
 }
+const isHot=g=>g.hot||CFG.hot.includes(g.id);
 const rowOf=(t,l,href)=>l.length?`<div class="rh"><h2>${t}</h2>${href?`<a href="${href}">عرض الكل ←</a>`:''}</div><div class="row">${l.map(tile).join('')}</div>`:'';
 
 function nav(cur){
@@ -480,20 +738,17 @@ function nav(cur){
   it('top','🔥','الأكثر لعباً')+
   it('fav','❤️','المفضلة')+
   it('recent','🕘','لعبت مؤخراً')+
-  it('news','📰','الأخبار')+
-  it('leaders','🏆','المتصدرون')+
   (U&&U.role==='dev'?it('studio','🧑‍💻','استوديو المطور'):it('mine','📤','ألعابي'))+
   (U?it('profile','👤','حسابي'):it('login','🔑','دخول'))+
   '<h4>التصنيفات</h4>'+
   CATS.map(c=>it('cat-'+cid(c),CI[c]||'🎮',c)).join('')+
   '<h4>الموقع</h4>'+
-  (ADM?it('admin','🛡️','لوحة الإدارة'):'')+
   it('about','ℹ️','من نحن')+
   it('contact','✉️','اتصل بنا');
  side.classList.remove('open');
 }
 
-const foot=()=>`<footer><a href="#about">من نحن</a><a href="#privacy">الخصوصية</a><a href="#terms">الشروط</a><a href="#news">الأخبار</a><a href="#contact">اتصل</a><a href="#admin" style="opacity:.45">🔐</a><p style="margin-top:8px">© ${new Date().getFullYear()} ${SITE.name}</p></footer>`;
+const foot=()=>`<footer><a href="#about">من نحن</a><a href="#privacy">الخصوصية</a><a href="#terms">الشروط</a><a href="#contact">اتصل</a><p style="margin-top:8px">© ${new Date().getFullYear()} ${SITE.name}</p></footer>`;
 
 function heroHTML(){
  const l=[...GAMES.filter(isHot),...[...GAMES].sort((a,b)=>plays(b)-plays(a))].filter((g,i,a)=>a.indexOf(g)===i).slice(0,4);
@@ -512,17 +767,6 @@ function startHero(){
  HT=setInterval(()=>show((k+1)%s.length),5500);
 }
 
-function homeExtras(){
- const d=daily();
- const top=Object.values(users()).filter(u=>!u.banned).sort((a,b)=>(b.xp||0)-(a.xp||0)).slice(0,3);
- return `${ADM&&pc()?`<a class='ann' href='#admin' style='display:block;border-color:#ffb454'>⏳ ${pc()} لعبة بانتظار المراجعة.</a>`:''}
- ${CFG.announce?`<div class='ann'>📢 ${esc(CFG.announce)}</div>`:''}
- <div class='two'>
-  ${d?`<a class='dc' href='#game-${esc(d.id)}'><span>🎯</span><div><b>تحدي اليوم</b><small>«${esc(d.title)}» +25 XP${U&&U.daily===today()?' ✅':''}</small></div><span class='btn'>العب</span></a>`:''}
-  <a class='dc' href='#leaders'><span>🏆</span><div><b>المتصدرون</b><small>${top.length?top.map(u=>esc(u.avatar)+' '+esc(u.name)).join(' • '):'كن أولهم'}</small></div><span class='btn g'>عرض</span></a>
- </div>`;
-}
-
 function home(){
  document.title=SITE.name+" - ألعاب مجانية";
  if(!GAMES.length){
@@ -532,19 +776,15 @@ function home(){
  app.innerHTML=`<div class="fade">${heroHTML()}
  <div class="dzb" onclick="openUp()"><span>📤</span><div><b>مطور ألعاب؟ ارفع لعبتك الآن</b><small>index.html + ملفات اللعبة (Unity WebGL مدعوم)</small></div><span class="btn">انشر لعبة</span></div>
  <div class="chips" style="margin-top:12px">${CATS.map(c=>`<a class="chip" href="#cat-${cid(c)}">${CI[c]||'🎮'} ${esc(c)}</a>`).join('')}</div>
- ${homeExtras()}
  ${rowOf('🔥 الأكثر لعباً',[...GAMES].sort((a,b)=>plays(b)-plays(a)),'#top')}
  ${rowOf('✨ جديد',[...GAMES].sort((a,b)=>new Date(b.date)-new Date(a.date)),'#new')}
  ${CATS.map(c=>rowOf((CI[c]||'🎮')+' '+esc(c),GAMES.filter(g=>g.cat===c),'#cat-'+cid(c))).join('')}
- ${newsRow()}${foot()}</div>`;
+ ${foot()}</div>`;
 }
 
-let LASTL=[];
 function list(t,l,msg){
- LASTL=l;
  document.title=t+" - "+SITE.name;
- const sortSel=l.length>1?`<select id="srt" class="srt"><option value="">ترتيب</option><option value="new">الأحدث</option><option value="top">الأكثر لعباً</option><option value="az">الاسم</option></select>`:'';
- app.innerHTML=`<div class="fade"><div class="rh"><h2>${t}</h2><span style="color:var(--muted);font-size:.85rem">${l.length} لعبة${sortSel}</span></div>${l.length?`<div class="grid" id="lg">${l.map(tile).join('')}</div>`:`<div class="empty"><b>🫥</b>${esc(msg||'لا توجد ألعاب')}<br><button class="btn" onclick="openUp()">＋ انشر لعبة</button></div>`}${foot()}</div>`;
+ app.innerHTML=`<div class="fade"><div class="rh"><h2>${t}</h2><span style="color:var(--muted);font-size:.85rem">${l.length} لعبة</span></div>${l.length?`<div class="grid" id="lg">${l.map(tile).join('')}</div>`:`<div class="empty"><b>🫥</b>${esc(msg||'لا توجد ألعاب')}<br><button class="btn" onclick="openUp()">＋ انشر لعبة</button></div>`}${foot()}</div>`;
 }
 
 /* ============================================================
@@ -552,11 +792,11 @@ function list(t,l,msg){
    ============================================================ */
 function game(id){
  const g=ALL.find(x=>x.id===id);
- if(!g||!canView(g)){home();return}
+ if(!g){home();return}
  document.title=g.title+" - "+SITE.name;
  const l=S.likes[id],fv=S.fav.includes(id);
  const sim=GAMES.filter(x=>x.id!==id).sort((a,b)=>(b.cat===g.cat)-(a.cat===g.cat)).slice(0,6);
- app.innerHTML=`<div class="fade">${statusBanner(g)}<div class="gp"><div>
+ app.innerHTML=`<div class="fade"><div class="gp"><div>
  <div class="pl ${g.ori==='p'?'pt':''}" id="pl"><div class="cover" id="cv" style="background:${g.thumb?`linear-gradient(rgba(0,0,0,.4),rgba(0,0,0,.7)),${bgOf(g)}`:grad(g)}">${g.thumb?'':`<div class="ic">${esc(g.emoji||'🎮')}</div>`}<h2>${esc(g.title)}</h2><button class="btn" id="go">▶ ابدأ اللعب</button></div></div>
  <div class="bar">
   <button class="btn g ${l==1?'on':''}" id="lk">👍 <span>${fmt(Math.round((g.seed||0)/40)+(l==1?1:0))}</span></button>
@@ -570,9 +810,8 @@ function game(id){
  <div class="box" id="glog" style="display:none"></div>
  <div class="box"><h3>عن ${esc(g.title)}</h3><p>${esc(g.desc||'')}</p>${g.long?`<p class="pre">${esc(g.long)}</p>`:''}<div class="stats"><span>🎮 <b>${fmt(plays(g))}</b></span><span>📂 <b>${esc(g.cat||'')}</b></span><span>👤 <b>${esc(g.author||'')}</b></span></div>
  ${(g.ctl&&g.ctl.length)||(g.tags&&g.tags.length)?`<div class="chips" style="margin-top:10px">${(g.ctl||[]).map(c=>`<span class="chip">${CTL[c]||c}</span>`).join('')}${(g.tags||[]).map(t=>`<span class="chip">#${esc(t)}</span>`).join('')}</div>`:''}</div>
- ${g.shots&&g.shots.length?`<div class="box"><h3>لقطات</h3><div class="shots">${g.shots.map(s=>`<img src="${esc(s)}" alt="">`).join('')}</div></div>`:''}
  <div class="box"><h3>طريقة اللعب</h3><ul>${(g.how||[]).map(h=>`<li>${esc(h)}</li>`).join('')}</ul></div>
- ${commentsHTML(g)}</div>
+ </div>
  <div class="side"><div class="ad">إعلان</div><div class="rh" style="margin-top:0"><h2>مشابهة</h2></div><div class="grid">${sim.map(tile).join('')}</div></div></div>${foot()}</div>`;
  
  const pl=$('#pl');let started=0;
@@ -580,7 +819,7 @@ function game(id){
   if(g.up){
    const result=await diagnose(g);
    if(!result.ok){
-    pl.innerHTML=`<div class="diag"><h4>⚠️ تعذر تشغيل اللعبة</h4><p>${esc(result.reason)}</p>${result.fixes&&result.fixes.length?`<ul>${result.fixes.map(f=>`<li class="fix">${esc(f)}</li>`).join('')}</ul>`:''}<p style="margin-top:10px"><button class="btn g" onclick="location.reload()">↻ إعادة</button> <button class="btn" onclick="location.hash=''">← الرئيسية</button></p></div>`;
+    showGameFail(g,result.reason);
     return;
    }
    if(result.fixes&&result.fixes.length)toast(result.fixes[0]);
@@ -589,12 +828,12 @@ function game(id){
   f.allowFullscreen=true;
   f.allow='autoplay; fullscreen; gamepad';
   f.title=g.title;
+  f.style.cssText='width:100%;height:100%;border:0;display:block;background:#000';
   pl.querySelector('iframe')?.remove();
-  GLOG.length=0;GFRAME=f;renderGlog();
+  GLOG.length=0;GFRAME=f;
   pl.prepend(f);
   if(g.up)launch(g,f);
   else if(g.demo&&DEMOS[g.demo])f.srcdoc=DEMOS[g.demo];
-  else if(g.path)f.src=g.path;
   else f.srcdoc='<div style="color:#fff;padding:20px;font-family:sans-serif">⚠️ لا توجد لعبة</div>';
   const cv=$('#cv');if(cv)cv.style.cssText+=';opacity:0;pointer-events:none';
   if(!started){
@@ -602,7 +841,6 @@ function game(id){
    S.plays[id]=(S.plays[id]||0)+1;
    S.recent=[id,...S.recent.filter(x=>x!==id)].slice(0,20);
    save();
-   if(U){addXP(10);const dg=daily();if(dg&&dg.id===id&&U.daily!==today()){updUser({daily:today()});addXP(25);toast('🎯 أنجزت تحدي اليوم! +25 XP')}}
   }
  };
  
@@ -615,7 +853,6 @@ function game(id){
  $('#fv').onclick=()=>{S.fav=fv?S.fav.filter(x=>x!==id):[...S.fav,id];save();toast(fv?'أُزيلت':'أُضيفت ❤️');game(id)};
  $('#sh').onclick=async()=>{try{if(navigator.share)await navigator.share({title:g.title,url:location.href});else{await navigator.clipboard.writeText(location.href);toast('تم النسخ ✅')}}catch(e){}};
  if(canManage(g)){const eg=$('#eg'),dg=$('#dg');if(eg)eg.onclick=()=>openUp(g);if(dg)dg.onclick=()=>delGame(g)}
- bindComments(g);
  document.querySelectorAll('.shots img').forEach(i=>i.onclick=()=>{$('#lb img').src=i.src;$('#lb').style.display='grid'});
  window.scrollTo(0,0);
 }
@@ -629,6 +866,11 @@ window.addEventListener('message',e=>{
  const d=e.data;if(!d||d.pv!==1)return;
  if(GFRAME&&e.source!==GFRAME.contentWindow)return;
  GLOG.push(d);if(GLOG.length>60)GLOG.shift();renderGlog();
+ // ⭐ كشف أخطاء Unity وعرض لوحة الفشل
+ if(d.t==='unity-error'||d.t==='unity-timeout'||d.t==='console.error'){
+  const g=ALL.find(x=>location.hash==='#game-'+x.id);
+  if(g&&(d.t==='unity-error'||d.t==='unity-timeout'))showGameFail(g,d.m);
+ }
 });
 const _lb=$('#lb');if(_lb)_lb.onclick=()=>_lb.style.display='none';
 
@@ -645,14 +887,9 @@ function route(){
  else if(h==='top')list('🔥 الأكثر لعباً',[...GAMES].sort((a,b)=>plays(b)-plays(a)));
  else if(h==='fav')list('❤️ المفضلة',GAMES.filter(g=>S.fav.includes(g.id)),'لم تضف بعد');
  else if(h==='recent')list('🕘 مؤخراً',S.recent.map(i=>GAMES.find(g=>g.id===i)).filter(Boolean),'لم تلعب بعد');
- else if(h==='admin')adminPage();
- else if(h==='news')newsPage();
- else if(h.startsWith('post-'))postPage(h.slice(5));
- else if(h==='leaders')leadersPage();
  else if(h==='login')loginPage();
  else if(h==='profile')profilePage();
- else if(h==='studio')studioPage();
- else if(h==='mine')list('📤 ألعابي',ALL.filter(g=>g.up&&canView(g)),'لم ترفع بعد');
+ else if(h==='mine')list('📤 ألعابي',ALL.filter(g=>g.up&&canManage(g)),'لم ترفع بعد');
  else if(h.startsWith('cat-')){const c=CATS.find(x=>cid(x)===h.slice(4));if(c)list((CI[c]||'🎮')+' '+esc(c),GAMES.filter(g=>g.cat===c));else home()}
  else if(PAGES[h]){document.title=PAGES[h][0];app.innerHTML=`<div class="fade box"><h2 style="margin-bottom:10px">${PAGES[h][0]}</h2>${PAGES[h][1]}</div>${foot()}`}
  else home();
@@ -690,212 +927,7 @@ if(thBtn)thBtn.onclick=()=>{
 try{const t=localStorage.getItem('pvt');if(t)document.documentElement.dataset.theme=t}catch(e){}
 
 /* ============================================================
-   قراءة الملفات
-   ============================================================ */
-async function readSingleHtml(file){
- if(!/\.html?$/i.test(file.name))throw new Error('يجب أن يكون ملف .html');
- const text=await file.text();
- if(text.length<50)throw new Error('الملف فارغ أو صغير جداً');
- return{name:'index.html',blob:file};
-}
-
-/* ============================================================
-   SHIM + تشغيل اللعبة (محسّن لإصلاح Invalid URL)
-   ============================================================ */
-const SHIM=`(function(){
-var M=__MAP__,B='https://pv.local/';
-function rp(t,m){try{parent.postMessage({pv:1,t:t,m:String(m).slice(0,400)},'*')}catch(e){}}
-function safeUrl(u,b){
- try{
-  if(b===undefined||b===null||b==='')b=B;
-  return new URL(u,b);
- }catch(e){
-  try{
-   if(typeof u==='string'){
-    var c=u.replace(/[^\x20-\x7E]/g,'').trim();
-    if(c&&!c.startsWith('//'))return new URL(c,b);
-   }
-  }catch(e2){}
-  rp('url-fail',String(u).slice(0,200));
-  throw e;
- }
-}
-var OU=window.URL;
-function FU(u,b){
- var bs=(b===undefined||b===null||b==='')?null:String(b);
- if(bs!==null&&/^(about:|blob:)/i.test(bs))b=B;
- if(b===undefined||b===null||b==='')b=B;
- try{return safeUrl(u,b)}catch(e){
-  if(b!==B){try{return safeUrl(u,B)}catch(e2){}}
-  throw e;
- }
-}
-FU.prototype=OU.prototype;
-['createObjectURL','revokeObjectURL','canParse','parse'].forEach(function(k){if(OU[k]){try{FU[k]=OU[k].bind(OU)}catch(e){}}});
-window.URL=FU;
-try{Object.defineProperty(document,'URL',{get:function(){return B+'index.html'},configurable:true})}catch(e){}
-try{Object.defineProperty(document,'documentURI',{get:function(){return B+'index.html'},configurable:true})}catch(e){}
-function R(u){
- try{
-  if(!u)return u;
-  if(typeof u!=='string'){
-   if(u&&u.href)u=String(u.href);
-   else if(u&&u.url)u=String(u.url);
-   else return u;
-  }
-  if(typeof u!=='string')return u;
-  if(/^(data:|blob:|about:|javascript:|mailto:|tel:)/i.test(u))return u;
-  if(/^\/\//.test(u))u='https:'+u;
-  if(/^https?:\/\//i.test(u)){
-   if(u.indexOf(B)===0){
-    var k0=decodeURIComponent(u.slice(B.length).split('#')[0].split('?')[0]);
-    if(M[k0])return M[k0];
-    var bn0=k0.split('/').pop();
-    if(M[bn0])return M[bn0];
-   }
-   return u;
-  }
-  var a;
-  try{a=new URL(u,B).href}
-  catch(e){
-   try{a=new URL(String(u).replace(/[^\x20-\x7E]/g,''),B).href}
-   catch(e2){rp('url-skip',String(u).slice(0,200));return u}
-  }
-  if(a.indexOf(B)===0){
-   var k=decodeURIComponent(a.slice(B.length).split('#')[0].split('?')[0]);
-   if(M[k])return M[k];
-   var bn=k.split('/').pop();
-   if(M[bn])return M[bn];
-   if(k)rp('missing',k);
-  }
-  return u;
- }catch(e){
-  rp('url-err',String(e)+' | u='+String(u).slice(0,120));
-  return u;
- }
-}
-addEventListener('error',function(e){
- var t=e.target;
- if(t&&t!==window&&(t.src||t.href))rp('load-fail',t.src||t.href);
- else rp('error',(e.message||'')+' @'+String(e.filename||'').slice(-60)+':'+(e.lineno||'')+(e.error&&e.error.stack?' | '+String(e.error.stack).slice(0,300):''));
-},true);
-addEventListener('unhandledrejection',function(e){var r=e.reason;rp('promise',(r&&r.message)||r)});
-var ce=console.error;console.error=function(){try{rp('console.error',[].slice.call(arguments).join(' '))}catch(x){}return ce.apply(console,arguments)};
-var cw=console.warn;console.warn=function(){try{rp('console.warn',[].slice.call(arguments).join(' '))}catch(x){}return cw.apply(console,arguments)};
-var F=window.fetch;window.fetch=function(u,o){
- var isReq=(typeof Request!=='undefined')&&(u instanceof Request);
- var url=isReq?u.url:((u&&u.href)||u);
- var meth=String((o&&o.method)||(isReq&&u.method)||'GET').toUpperCase();
- var r=R(url);
- if(meth==='HEAD'&&r!==url){return Promise.resolve(new Response(null,{status:200,headers:{'Content-Type':'application/octet-stream'}}))}
- var arg=(r===url)?u:(isReq?new Request(r,u):r);
- return F.call(this,arg,o).then(function(x){if(!x.ok)rp('http',x.status+' '+url);return x},function(e){rp('fetch-fail',url+' : '+e);throw e})};
-var XO=XMLHttpRequest.prototype.open;XMLHttpRequest.prototype.open=function(m,u){var a=[].slice.call(arguments);a[1]=R(u);return XO.apply(this,a)};
-[[HTMLScriptElement,'src'],[HTMLImageElement,'src'],[HTMLMediaElement,'src'],[HTMLSourceElement,'src'],[HTMLLinkElement,'href'],[HTMLIFrameElement,'src']].forEach(function(p){var d=Object.getOwnPropertyDescriptor(p[0].prototype,p[1]);if(!d)return;Object.defineProperty(p[0].prototype,p[1],{get:d.get,set:function(v){d.set.call(this,R(v))},configurable:true})});
-var SA=Element.prototype.setAttribute;Element.prototype.setAttribute=function(n,v){if(n==='src'||n==='href')v=R(v);return SA.call(this,n,v)};
-rp('info','shim ok');})();`;
-
-function norm(base,u){
- if(!u||/^(data:|blob:|https?:|file:|\/\/|#|javascript:|mailto:)/i.test(u))return null;
- try{u=decodeURIComponent(u.split('#')[0].split('?')[0])}catch(e){}
- u=u.replace(/^\.\//,'');
- const parts=(u[0]==='/'?[]:base.split('/').slice(0,-1)).concat(u.split('/')),o=[];
- parts.forEach(p=>{if(p==='..')o.pop();else if(p&&p!=='.')o.push(p)});
- return o.join('/');
-}
-const pick=(map,k)=>k?(map[k]||map[k.split('/').pop()]||null):null;
-const fixCss=(t,path,map)=>t.replace(/url\(\s*(['"]?)([^)'"]+)\1\s*\)/g,(m,q,u)=>{const r=pick(map,norm(path,u));return r?`url("${r}")`:m});
-
-let BLOBS=[];
-function clearBlobs(){BLOBS.forEach(u=>{try{URL.revokeObjectURL(u)}catch(e){}});BLOBS=[]}
-addEventListener('beforeunload',clearBlobs);
-
-/* ============================================================
-   🔍 التشخيص الذكي
-   ============================================================ */
-async function diagnose(g){
- try{
-  const db=await idb();
-  const rows=await new Promise(ok=>{const r=db.transaction('files').objectStore('files').getAll(RNG(g.id));r.onsuccess=()=>ok(r.result||[]);r.onerror=()=>ok([])});
-  if(!rows.length)return{ok:false,reason:'لم يتم العثور على ملفات اللعبة.',fixes:['احذف اللعبة وأعد رفعها.','تأكد من رفع index.html وملفات اللعبة.']};
-  const html=rows.find(r=>r.p==='index.html');
-  if(!html)return{ok:false,reason:'index.html مفقود.',fixes:['أعد الرفع مع التأكد من اختيار ملف HTML.']};
-  const htmlText=await html.b.text();
-  const isUnity=htmlText.includes('createUnityInstance');
-  if(isUnity){
-   const hasLoader=rows.some(r=>/\.loader\.js$/i.test(r.p)||/loader/i.test(r.p));
-   const hasData=rows.some(r=>/\.data/i.test(r.p));
-   const hasWasm=rows.some(r=>/\.wasm/i.test(r.p));
-   const hasFramework=rows.some(r=>/framework/i.test(r.p));
-   const miss=[];
-   if(!hasLoader)miss.push('game.loader.js');
-   if(!hasData)miss.push('game.data');
-   if(!hasWasm)miss.push('game.wasm');
-   if(!hasFramework)miss.push('framework.js');
-   if(miss.length)return{ok:false,reason:'لعبة Unity WebGL ناقصة:',fixes:[...miss.map(m=>'❌ مفقود: '+m),'ارفع كل ملفات مجلد Build كاملاً.']};
-   if(location.protocol!=='https:'&&location.hostname!=='localhost'&&location.hostname!=='127.0.0.1'){
-    return{ok:true,reason:'',fixes:['💡 افتح عبر https:// أو localhost لتشغيل Unity WebGL.']};
-   }
-  }
-  for(const r of rows){
-   if(/\.(br|gz)$/i.test(r.p)&&!r.a){
-    return{ok:false,reason:'ملف مضغوط لم يُفك: '+r.p,fixes:['أعد الرفع بعد التأكد من عدم وجود .br/.gz.']};
-   }
-  }
-  return{ok:true};
- }catch(e){
-  return{ok:false,reason:'خطأ في التشخيص: '+e.message,fixes:[]};
- }
-}
-
-async function launch(g,f){
- try{
-  clearBlobs();
-  const db=await idb();
-  const rows=await new Promise(ok=>{const r=db.transaction('files').objectStore('files').getAll(RNG(g.id));r.onsuccess=()=>ok(r.result||[]);r.onerror=()=>ok([])});
-  if(!rows.length)throw new Error('ملفات اللعبة مفقودة');
-  const map={};
-  const mk=(b,t)=>{const u=URL.createObjectURL(new Blob([b],{type:t}));BLOBS.push(u);return u};
-  rows.filter(r=>!/\.(html?|css)$/i.test(r.p)).forEach(r=>{const u=mk(r.b,mime(r.p));map[r.p]=u;if(r.a)map[r.a]=u});
-  for(const r of rows.filter(r=>/\.css$/i.test(r.p))){const txt=await r.b.text();map[r.p]=mk(fixCss(txt,r.p,map),'text/css')}
-  const ix=rows.find(r=>r.p==='index.html');
-  if(!ix)throw new Error('index.html مفقود');
-  const d=new DOMParser().parseFromString(await ix.b.text(),'text/html');
-  // إزالة أي base قديم قبل إضافة الجديد
-  d.querySelectorAll('base').forEach(b=>b.remove());
-  d.querySelectorAll('[src],[href],[data-src],[poster]').forEach(el=>{
-   ['src','href','data-src','poster'].forEach(attr=>{
-    const v=el.getAttribute(attr);if(!v)return;
-    const r=pick(map,norm('index.html',v));if(r)el.setAttribute(attr,r);
-   });
-  });
-  d.querySelectorAll('style').forEach(s=>{s.textContent=fixCss(s.textContent,'index.html',map)});
-  const base=d.createElement('base');base.href='https://pv.local/';
-  const shim=d.createElement('script');
-  shim.textContent=SHIM.replace('__MAP__',()=>JSON.stringify(map).replace(/</g,'\\u003c'));
-  d.head.prepend(shim);
-  d.head.prepend(base);
-  f.srcdoc='<!DOCTYPE html>'+d.documentElement.outerHTML;
- }catch(e){
-  console.error('launch',e);
-  f.srcdoc='<div style="color:#fff;background:#1a0d0d;padding:20px;font-family:sans-serif;height:100vh"><h2>⚠️ خطأ</h2><p>'+esc(e.message)+'</p></div>';
- }
-}
-
-async function delGame(g){
- if(!canManage(g))return;
- if(!confirm('حذف «'+g.title+'» نهائياً؟'))return;
- try{
-  const db=await idb();
-  await new Promise(ok=>{const x=db.transaction(['meta','files'],'readwrite');x.objectStore('meta').delete(g.id);x.objectStore('files').delete(RNG(g.id));x.oncomplete=ok;x.onerror=ok;x.onabort=ok});
-  const idx=ALL.indexOf(g);if(idx>=0)ALL.splice(idx,1);
-  calcCats();toast('تم الحذف');
-  go(ADM?'admin':(U&&U.role==='dev'?'studio':'mine'));route();
- }catch(e){toast('فشل الحذف: '+e.message)}
-}
-
-/* ============================================================
-   نموذج النشر
+   رفع الملفات
    ============================================================ */
 let PEND=null,HTML_FILE=null,COVER='',SHOTS=[],EDIT=null;
 
@@ -927,7 +959,6 @@ function resetForm(){
  renderShots();renderCover();
 }
 function openUp(g){
- if(!devGate())return;
  if(g&&g.id){
   EDIT=g;
   const mt=$('#mt');if(mt)mt.textContent='✏️ تعديل «'+g.title+'»';
@@ -1004,12 +1035,10 @@ async function addFiles(items){
   list=list.map(x=>({path:String(x.path).replace(/\\/g,'/').replace(/^\/+/,''),file:x.file}))
    .filter(x=>x.path&&!x.path.startsWith('__MACOSX/')&&!x.path.split('/').pop().startsWith('.')&&!/^(Thumbs\.db|desktop\.ini)$/i.test(x.path.split('/').pop()));
   if(!list.length)throw new Error('لم يتم العثور على ملفات');
-  /* إزالة المجلد الجذر المشترك */
   while(list.every(x=>x.path.includes('/'))){
    const r=list[0].path.split('/')[0];
    if(list.every(x=>x.path.split('/')[0]===r))list.forEach(x=>{x.path=x.path.slice(r.length+1)});else break;
   }
-  /* العثور على index.html */
   let ix=list.find(x=>x.path.toLowerCase()==='index.html');
   if(!ix){
    const c=list.filter(x=>/(^|\/)index\.html$/i.test(x.path)).sort((a,b)=>a.path.split('/').length-b.path.split('/').length)[0];
@@ -1068,8 +1097,7 @@ async function publish(){
    ori:$('#fo').value,author:$('#fa').value.trim()||(U&&U.studio)||'مطوّر مستقل'
   };
   const id=EDIT?EDIT.id:(t.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'game')+'-'+Date.now().toString(36);
-  const g=EDIT?Object.assign(EDIT,base):{id,...base,path:'',date:new Date().toISOString().slice(0,10),seed:0,hot:0,up:1,owner:U?U.id:'admin',status:(CFG.approval&&!ADM)?'pending':'live'};
-  if(EDIT&&g.status==='rejected'&&!ADM)g.status='pending';
+  const g=EDIT?Object.assign(EDIT,base):{id,...base,path:'',date:new Date().toISOString().slice(0,10),seed:0,hot:0,up:1,owner:U?U.id:'admin',status:'live'};
   let allFiles=PEND?[...PEND]:[];
   if(HTML_FILE&&!allFiles.some(f=>f.path==='index.html')){
    allFiles.unshift({path:'index.html',blob:HTML_FILE.blob,alias:''});
@@ -1081,8 +1109,8 @@ async function publish(){
   });
   if(!EDIT)ALL.unshift(g);
   calcCats();
-  const wasEdit=!!EDIT;closeUp();renderHead();
-  toast(wasEdit?'تم الحفظ ✅':(g.status==='pending'?'أُرسلت للمراجعة ⏳':'تم النشر 🎉'));
+  const wasEdit=!!EDIT;closeUp();
+  toast(wasEdit?'تم الحفظ ✅':'تم النشر 🎉');
   if(location.hash==='#game-'+id)route();else go('game-'+id);
  }catch(e){toast('فشل: '+((e&&e.message)||'ربما المساحة ممتلئة'))}
  b.disabled=false;b.textContent=old;
@@ -1164,8 +1192,7 @@ async function hashPw(pw,salt){
   let h=5381;for(const c of salt+pw)h=((h<<5)+h+c.charCodeAt(0))>>>0;return 'w'+h.toString(16);
  }
 }
-
-const canManage=g=>!!g.up&&(ADM||!g.owner||(!!U&&g.owner===U.id));
+const canManage=g=>!!g.up&&(!g.owner||(!!U&&g.owner===U.id));
 
 async function register(role,f){
  const name=f.name.trim(),email=f.email.trim().toLowerCase();
@@ -1189,7 +1216,6 @@ async function login(role,email,pw){
  if(u.role!==role)throw u.role==='dev'?'هذا حساب مطوّر':'هذا حساب لاعب';
  FAIL=0;setSession(u.id);
 }
-
 function setSession(id){lsSet(SK,id);applyUser()}
 function applyUser(){
  const id=lsGet(SK,null);
@@ -1204,15 +1230,7 @@ function updUser(p){const all=users();if(!U||!all[U.id])return;Object.assign(all
 
 function renderHead(){
  const h=$('#hacc');if(!h)return;
- h.innerHTML=(ADM?'<a class="ib" href="#admin" title="الإدارة" style="margin-inline-end:8px;position:relative">'+(pc()?'<i class="pcb">'+pc()+'</i>':'')+'🛡️</a>':'')+
- (U?`<a class="uchip" href="#${U.role==='dev'?'studio':'profile'}"><span>${esc(U.avatar||'😎')}</span><b>${esc(U.name)}</b><small class='lv'>Lv${lvl(U.xp)}</small></a>`:`<a class="btn g lgb" href="#login" style="padding:8px 14px;font-size:.82rem">🔑 <span>دخول</span></a>`);
-}
-
-function devGate(){
- if(ADM||(U&&U.role==='dev'))return true;
- if(U){toast('النشر للمطورين فقط')}
- else{toast('سجّل دخول المطوّر أولاً');go('login');setTimeout(()=>{const e=$('#ac-dev');if(e)e.scrollIntoView({behavior:'smooth'})},200)}
- return false;
+ h.innerHTML=(U?`<a class="uchip" href="#${U.role==='dev'?'mine':'profile'}"><span>${esc(U.avatar||'😎')}</span><b>${esc(U.name)}</b></a>`:`<a class="btn g lgb" href="#login" style="padding:8px 14px;font-size:.82rem">🔑 <span>دخول</span></a>`);
 }
 
 const authCard=role=>{const dev=role==='dev';return `<section class="box ac ${dev?'dev':''}" data-role="${role}" data-m="in" id="ac-${role}">
@@ -1228,7 +1246,7 @@ const authCard=role=>{const dev=role==='dev';return `<section class="box ac ${de
  <button class="btn sub-b" style="width:100%;padding:12px"><span class="lbin">دخول</span><span class="lbup">إنشاء الحساب</span></button></section>`};
 
 function loginPage(){
- if(U){go(U.role==='dev'?'studio':'profile');return}
+ if(U){go(U.role==='dev'?'mine':'profile');return}
  document.title='تسجيل الدخول - '+SITE.name;
  app.innerHTML=`<div class="fade"><div class="rh" style="max-width:620px;margin-inline:auto"><h2>🔑 تسجيل الدخول</h2></div>${authCard('player')}${authCard('dev')}<p class="note" style="max-width:620px;margin:0 auto">🔒 الحسابات محلية على هذا الجهاز.</p>${foot()}</div>`;
  document.querySelectorAll('.ac[data-role]').forEach(sec=>{
@@ -1239,7 +1257,7 @@ function loginPage(){
    try{
     if(sec.dataset.m==='up')await register(role,{name:v('name'),email:v('email'),pw:v('pw'),pw2:v('pw2'),studio:v('studio')});
     else await login(role,v('email'),v('pw'));
-    toast('أهلاً '+(U?U.name:'')+' 👋');go(role==='dev'?'studio':'profile');
+    toast('أهلاً '+(U?U.name:'')+' 👋');go(role==='dev'?'mine':'profile');
    }catch(e){er.textContent=typeof e==='string'?e:'حدث خطأ'}
    btn.disabled=false;
   };
@@ -1256,178 +1274,40 @@ function profilePage(){
  const pl=Object.values(S.plays).reduce((a,b)=>a+(+b||0),0);
  const lk=Object.values(S.likes).filter(x=>x==1).length;
  app.innerHTML=`<div class="fade"><section class="box ac w"><div class="pf"><div class="av">${esc(U.avatar||'😎')}</div><div><h2>${esc(U.name)} <span class="rb">${U.role==='dev'?'مطوّر':'لاعب'}</span></h2><p style="color:var(--muted)">${esc(U.email)} • عضو منذ ${new Date(U.created).toLocaleDateString('ar')}</p></div><button class="btn g d" id="lo" style="margin-inline-start:auto">⎋ خروج</button></div>
- <div class="kp"><div><b>${favs.length}</b><small>مفضلة</small></div><div><b>${pl}</b><small>لعبت</small></div><div><b>${lk}</b><small>إعجابات</small></div><div><b>Lv ${lvl(U.xp)}</b><small>${U.xp||0} XP</small></div></div><div class='xpb'><i style='width:${xpPct(U.xp)}%'></i></div>
- <span class="lab">الصورة</span><div class="avs">${AV.map(a=>`<button data-a="${a}" class="${a===U.avatar?'on':''}">${a}</button>`).join('')}</div>
- <span class="lab">اسم العرض</span><input id="pn" maxlength="24" value="${esc(U.name)}"><button class="btn" id="ps">💾 حفظ</button>
- ${U.role==='dev'?'<a class="btn g" href="#studio" style="margin-inline-start:8px">🧑‍💻 استوديو</a>':''}</section>
- ${rowOf('❤️ مفضلتي',favs)}${rowOf('🕘 لعبت مؤخراً',rec)}${!favs.length&&!rec.length?'<div class="empty"><b>🎮</b>ابدأ اللعب</div>':''}${foot()}</div>`;
+ <div class="kp"><div><b>${favs.length}</b><small>مفضلة</small></div><div><b>${pl}</b><small>لعبت</small></div><div><b>${lk}</b><small>إعجابات</small></div></div>
+ <span class="lab">الصورة الرمزية</span><div class="avs">${AV.map(a=>`<button data-a="${a}" class="${a===U.avatar?'on':''}">${a}</button>`).join('')}</div>
+ </section>
+ ${favs.length?rowOf('❤️ مفضلتك',favs):''}
+ ${rec.length?rowOf('🕘 لعبت مؤخراً',rec):''}
+ ${foot()}</div>`;
  $('#lo').onclick=logout;
- app.querySelectorAll('.avs button').forEach(b=>b.onclick=()=>{updUser({avatar:b.dataset.a});profilePage()});
- $('#ps').onclick=()=>{const n=$('#pn').value.trim();if(n.length<3)return toast('الاسم 3 أحرف');updUser({name:n});toast('تم الحفظ ✅');profilePage()};
-}
-
-async function claimGame(g){
- g.owner=U.id;
- try{const db=await idb();await new Promise(ok=>{const x=db.transaction('meta','readwrite');x.objectStore('meta').put(g);x.oncomplete=ok;x.onerror=ok})}catch(e){}
- toast('تم ✅');studioPage();
-}
-
-function studioPage(){
- if(!U){toast('سجّل دخول المطوّر');go('login');return}
- if(U.role!=='dev'){toast('للمطورين فقط');go('profile');return}
- document.title='استوديو المطور - '+SITE.name;
- const own=ALL.filter(g=>g.up&&g.owner===U.id);
- const orph=ALL.filter(g=>g.up&&!g.owner);
- const tot=own.reduce((a,g)=>a+plays(g),0);
- const row=(g,claim)=>`<div class="rl"><div class="t" style="background:${bgOf(g)}">${g.thumb?'':esc(g.emoji||'🎮')}</div><div class="i"><b>${esc(g.title)}</b><small>${esc(g.cat||'')} • ${fmt(plays(g))} • ${esc(g.date||'')} <span class='st'>${stLabel(g)}</span></small>${g.reason?`<small>سبب الرفض: ${esc(g.reason)}</small>`:''}</div>${claim?`<button class="btn" data-claim="${esc(g.id)}">استلم</button>`:`<a class="btn g" href="#game-${esc(g.id)}">▶</a><button class="btn g" data-edit="${esc(g.id)}">✏️</button><button class="btn g d" data-del="${esc(g.id)}">🗑</button>`}</div>`;
- app.innerHTML=`<div class="fade"><section class="box ac w dev"><div class="pf"><div class="av">${esc(U.avatar||'😎')}</div><div><h2>🧑‍💻 ${esc(U.studio||U.name)} <span class="rb">مطوّر</span></h2><p style="color:var(--muted)">${esc(U.email)}</p></div><button class="btn g d" id="lo" style="margin-inline-start:auto">⎋ خروج</button></div>
- <div class="kp"><div><b>${own.length}</b><small>منشورة</small></div><div><b>${fmt(tot)}</b><small>مرات اللعب</small></div></div>
- <button class="btn" id="nw" style="width:100%;padding:12px">＋ انشر لعبة</button>
- <span class="lab">اسم الاستوديو</span><input id="sn" maxlength="30" value="${esc(U.studio||'')}">
- <span class="lab">نبذة</span><input id="sb" maxlength="140" value="${esc(U.bio||'')}"><button class="btn g" id="ss2">💾 حفظ</button></section>
- <div class="rh"><h2>🎮 ألعابي</h2></div>${own.length?own.map(g=>row(g)).join(''):'<div class="empty"><b>🚀</b>لم تنشر بعد</div>'}
- ${orph.length?`<div class="rh"><h2>📦 بلا مالك</h2></div>${orph.map(g=>row(g,1)).join('')}`:''}${foot()}</div>`;
- const by=id=>ALL.find(x=>x.id===id);
- $('#lo').onclick=logout;
- $('#nw').onclick=()=>openUp();
- $('#ss2').onclick=()=>{updUser({studio:$('#sn').value.trim()||U.name,bio:$('#sb').value.trim()});toast('تم ✅');studioPage()};
- app.querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>openUp(by(b.dataset.edit)));
- app.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>delGame(by(b.dataset.del)));
- app.querySelectorAll('[data-claim]').forEach(b=>b.onclick=()=>claimGame(by(b.dataset.claim)));
+ document.querySelectorAll('.avs button').forEach(b=>b.onclick=()=>{updUser({avatar:b.dataset.a});profilePage()});
 }
 
 /* ============================================================
-   الإدارة + التعليقات + النقاط
+   التهيئة
    ============================================================ */
-let ADM=false;
-try{ADM=sessionStorage.getItem('pv_adm')==='1'}catch(e){}
-
-const canView=g=>{const s=g.status||'live';return(s==='live'&&!CFG.hidden.includes(g.id))||ADM||(!!U&&g.owner===U.id)};
-const isHot=g=>!!g.hot||CFG.hot.includes(g.id);
-const stLabel=g=>({pending:'⏳ مراجعة',rejected:'❌ مرفوضة',hidden:'🙈 مخفية'}[g.status]||(CFG.hidden.includes(g.id)?'🙈':'✅ منشورة'));
-const saveCfg=()=>lsSet('pv_cfg',CFG);
-
-async function saveMeta(g){
- try{const db=await idb();await new Promise(ok=>{const x=db.transaction('meta','readwrite');x.objectStore('meta').put(g);x.oncomplete=ok;x.onerror=ok})}catch(e){}
-}
-
-const statusBanner=g=>g.status==='pending'?"<div class='ann' style='border-color:#ffb454'>⏳ قيد المراجعة.</div>":g.status==='rejected'?`<div class='ann' style='border-color:#ff6b6b'>❌ رُفضت${g.reason?': '+esc(g.reason):''}.</div>`:g.status==='hidden'?"<div class='ann'>🙈 مخفية.</div>":'';
-
-const lvl=x=>Math.floor(Math.sqrt((+x||0)/20))+1;
-const xpPct=x=>{const n=lvl(x),a=20*(n-1)*(n-1),b=20*n*n;return Math.round((((+x||0))-a)/(b-a)*100)};
-function addXP(n){if(!U)return;const o=lvl(U.xp);updUser({xp:(U.xp||0)+n});if(lvl(U.xp)>o)toast('🎉 المستوى '+lvl(U.xp)+'!')}
-const today=()=>new Date().toISOString().slice(0,10);
-const daily=()=>GAMES.length?GAMES[Math.floor(Date.now()/864e5)%GAMES.length]:null;
-
-const CMK='pv_cm',cms=()=>lsGet(CMK,{});
-function commentsHTML(g){
- const l=(cms()[g.id]||[]).slice().reverse();
- return `<div class='box' id='cmb'><h3>💬 التعليقات (${l.length})</h3>${U?`<textarea id='cmt' maxlength='300' placeholder='رأيك...' style='width:100%;min-height:60px;padding:10px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--text);font:inherit;margin-bottom:8px'></textarea><button class='btn' id='cmp' style='padding:7px 16px;font-size:.85rem'>نشر</button>`:`<p>سجّل دخولك. <a href='#login' style='color:var(--main)'>دخول</a></p>`}<div style='margin-top:12px'>${l.length?l.map(c=>`<div class='cm'><div class='cav'>${esc(c.av||'😎')}</div><div style='flex:1'><b>${esc(c.n)}</b> <small>${new Date(c.t).toLocaleDateString('ar')}</small>${(U&&U.id===c.u)||ADM?` <button class='cx' data-cx='${esc(c.id)}'>حذف</button>`:''}<p style='white-space:pre-line'>${esc(c.x)}</p></div></div>`).join(''):'<p>لا تعليقات.</p>'}</div></div>`;
-}
-function bindComments(g){
- const p=$('#cmp');
- if(p)p.onclick=()=>{
-  const x=$('#cmt').value.trim();if(x.length<2)return toast('أطول');
-  const a=cms();(a[g.id]=a[g.id]||[]).push({id:rid(),u:U.id,n:U.name,av:U.avatar,x,t:Date.now()});
-  lsSet(CMK,a);addXP(5);toast('تم 💬');
-  const cb=$('#cmb');if(cb)cb.outerHTML=commentsHTML(g);bindComments(g);
- };
- document.querySelectorAll('[data-cx]').forEach(b=>b.onclick=()=>{const a=cms();a[g.id]=(a[g.id]||[]).filter(c=>c.id!==b.dataset.cx);lsSet(CMK,a);const cb=$('#cmb');if(cb)cb.outerHTML=commentsHTML(g);bindComments(g)});
-}
-
-const ARTICLES=[
- {id:'unity-webgl',e:'🧊',t:'إعدادات Unity WebGL',d:'2026-11-18',p:['سرعة التحميل أول اختبار.','فعّل Code Stripping.','الموقع يقبل Disabled وGzip وBrotli.']},
- {id:'first-30s',e:'⏱️',t:'الثواني الثلاثون الأولى',d:'2026-11-21',p:['اللاعب يحكم سريعاً.','قدّم خطّافاً.','أعطه سبباً للعودة.']},
- {id:'mobile-tips',e:'📱',t:'نصائح للجوال',d:'2026-11-24',p:['أزرار كبيرة.','حدّد الاتجاه.','وفّر الذاكرة.']},
- {id:'publish-guide',e:'🚀',t:'قبل النشر',d:'2026-11-28',p:['العبها مرتين.','غلاف 16:9.','تأكد من الحقوق.']}
-];
-const artCard=a=>`<a class='ar' href='#post-${esc(a.id)}'><span class='ae'>${a.e}</span><b>${esc(a.t)}</b><small>${esc(a.d)}</small><p style='color:var(--muted);font-size:.82rem;margin-top:6px'>${esc((a.p[0]||'').slice(0,80))}...</p></a>`;
-const artGrid=l=>`<div class='grid' style='grid-template-columns:repeat(auto-fill,minmax(230px,1fr))'>${l.map(artCard).join('')}</div>`;
-const newsRow=()=>`<div class='rh'><h2>📰 الأخبار</h2><a href='#news'>الكل ←</a></div>${artGrid(ARTICLES.slice(0,3))}`;
-
-function newsPage(){document.title='الأخبار - '+SITE.name;app.innerHTML=`<div class='fade'><div class='rh'><h2>📰 الأخبار</h2></div>${artGrid(ARTICLES)}${foot()}</div>`}
-function postPage(id){const a=ARTICLES.find(x=>x.id===id);if(!a)return newsPage();document.title=a.t+' - '+SITE.name;app.innerHTML=`<div class='fade art'><a href='#news' style='color:var(--main)'>← كل المقالات</a><h1 style='margin:14px 0 4px;font-size:1.4rem'>${a.e} ${esc(a.t)}</h1><small style='color:var(--muted)'>${esc(a.d)}</small>${a.p.map(p=>`<p>${esc(p)}</p>`).join('')}<div class='rh'><h2>مقالات أخرى</h2></div>${artGrid(ARTICLES.filter(x=>x.id!==id).slice(0,2))}${foot()}</div>`;window.scrollTo(0,0)}
-
-function leadersPage(){
- document.title='المتصدرون - '+SITE.name;
- const l=Object.values(users()).filter(u=>!u.banned).sort((a,b)=>(b.xp||0)-(a.xp||0)).slice(0,20);
- app.innerHTML=`<div class='fade'><div class='rh'><h2>🏆 المتصدرون</h2></div>${l.length?l.map((u,i)=>`<div class='rl'><div class='t' style='background:var(--card2)'>${['🥇','🥈','🥉'][i]||i+1}</div><div class='i'><b>${esc(u.avatar||'😎')} ${esc(u.name)}</b><small>Lv${lvl(u.xp)} • ${u.xp||0} XP ${u.role==='dev'?'• مطوّر':''}</small></div></div>`).join(''):"<div class='empty'><b>🏆</b>لا لاعبين.<br><a class='btn' href='#login'>سجّل</a></div>"}${foot()}</div>`;
-}
-
-/* ============================================================
-   لوحة الإدارة
-   ============================================================ */
-let AF=0,AL=0,AT='ov';
-function pc(){return ALL.filter(g=>g.status==='pending').length}
-function adminLogin(code){
- if(Date.now()<AL)throw 'انتظر '+Math.ceil((AL-Date.now())/1000)+' ثانية';
- if(code!==ADMIN_CODE){if(++AF>=5){AL=Date.now()+60000;AF=0}throw 'كود خاطئ'}
- AF=0;ADM=true;try{sessionStorage.setItem('pv_adm','1')}catch(e){}renderHead();
-}
-function adminOut(){ADM=false;try{sessionStorage.removeItem('pv_adm')}catch(e){}renderHead();toast('خرجت');go('');route()}
-
-function adminPage(){
- document.title='لوحة الإدارة - '+SITE.name;
- renderHead();
- if(!ADM){
-  app.innerHTML=`<div class='fade'><section class='box ac'><h2>🛡️ دخول الإدارة</h2><p class='sub'>أدخل كود الإدارة.</p><input id='ac' type='password' placeholder='الكود'><div class='err' id='aerr'></div><button class='btn' id='ago' style='width:100%;padding:12px'>دخول</button></section>${foot()}</div>`;
-  const go2=()=>{try{adminLogin($('#ac').value);toast('أهلاً 🛡️');route()}catch(e){$('#aerr').textContent=typeof e==='string'?e:'خطأ'}};
-  $('#ago').onclick=go2;$('#ac').onkeydown=e=>{if(e.key==='Enter')go2()};
-  return;
- }
- const us=Object.values(users());
- const pend=ALL.filter(g=>g.status==='pending');
- const nc=Object.values(cms()).reduce((a,l)=>a+l.length,0);
- const tabs=[['ov','📊 نظرة'],['pe','⏳ المراجعة ('+pend.length+')'],['ga','🎮 الألعاب'],['us','👥 المستخدمون'],['cf','⚙️ الإعدادات']];
- const arow=g=>`<div class='rl'><div class='t' style='background:${bgOf(g)}'>${g.thumb?'':esc(g.emoji||'🎮')}</div><div class='i'><b>${esc(g.title)}</b><small>${esc(g.cat||'')} • ${esc(g.author||'')} <span class='st'>${stLabel(g)}</span></small></div><a class='btn g' href='#game-${esc(g.id)}'>▶</a>${['pending','rejected','hidden'].includes(g.status)?`<button class='btn' data-ap='${esc(g.id)}'>✅</button>`:''}${g.status==='pending'?`<button class='btn g d' data-rj='${esc(g.id)}'>❌</button>`:''}${!g.status||g.status==='live'?`<button class='btn g' data-hot='${esc(g.id)}'>⭐</button><button class='btn g' data-hd='${esc(g.id)}'>🙈</button>`:''}${g.up?`<button class='btn g' data-ed='${esc(g.id)}'>✏️</button><button class='btn g d' data-dl='${esc(g.id)}'>🗑</button>`:''}</div>`;
- const urow=u=>`<div class='rl'><div class='t' style='background:var(--card2)'>${esc(u.avatar||'😎')}</div><div class='i'><b>${esc(u.name)}</b> <span class='rb'>${u.role==='dev'?'مطوّر':'لاعب'}</span><small>${esc(u.email)} • ${u.xp||0} XP${u.banned?' • 🚫':''}</small></div><button class='btn g' data-ban='${esc(u.id)}'>${u.banned?'إلغاء':'🚫'}</button><button class='btn g d' data-ud='${esc(u.id)}'>🗑</button></div>`;
- let body='';
- if(AT==='ov')body=`<div class='kp'><div><b>${GAMES.length}</b><small>منشورة</small></div><div><b>${pend.length}</b><small>مراجعة</small></div><div><b>${us.filter(u=>u.role==='dev').length}</b><small>مطورون</small></div><div><b>${us.filter(u=>u.role!=='dev').length}</b><small>لاعبون</small></div><div><b>${nc}</b><small>تعليقات</small></div></div>${pend.length?`<div class='ann' style='border-color:#ffb454'>⏳ ${pend.length} لعبة للمراجعة.</div>`:''}`;
- else if(AT==='pe')body=pend.length?pend.map(arow).join(''):"<div class='empty'><b>✅</b>لا مراجعات</div>";
- else if(AT==='ga')body=ALL.map(arow).join('');
- else if(AT==='us')body=us.length?us.map(urow).join(''):"<div class='empty'><b>👥</b>لا مستخدمين</div>";
- else body=`<div class='box'><h3>⚙️ إعدادات</h3><label class='tg'><input type='checkbox' id='cfa' ${CFG.approval?'checked':''}> مراجعة المطورين</label></div><div class='box'><h3>📢 إعلان</h3><input class='inp' id='cfn' maxlength='160' value='${esc(CFG.announce)}'><button class='btn' id='cfs'>حفظ</button></div><div class='box'><button class='btn g d' id='aout'>⎋ خروج</button></div>`;
- app.innerHTML=`<div class='fade'><div class='rh'><h2>🛡️ لوحة الإدارة</h2></div><div class='tabs' style='flex-wrap:wrap'>${tabs.map(t=>`<button class='tb ${AT===t[0]?'on':''}' data-t='${t[0]}'>${t[1]}</button>`).join('')}</div>${body}${foot()}</div>`;
- const q2=s=>app.querySelectorAll(s),by=id=>ALL.find(x=>x.id===id);
- q2('[data-t]').forEach(b=>b.onclick=()=>{AT=b.dataset.t;adminPage()});
- q2('[data-ap]').forEach(b=>b.onclick=async()=>{const g=by(b.dataset.ap);if(!g)return;g.status='live';delete g.reason;await saveMeta(g);calcCats();toast('✅');adminPage()});
- q2('[data-rj]').forEach(b=>b.onclick=async()=>{const g=by(b.dataset.rj);if(!g)return;const r=prompt('السبب:','');if(r===null)return;g.status='rejected';g.reason=r.trim();await saveMeta(g);calcCats();toast('❌');adminPage()});
- q2('[data-hot]').forEach(b=>b.onclick=()=>{const i=b.dataset.hot,k=CFG.hot.indexOf(i);if(k<0)CFG.hot.push(i);else CFG.hot.splice(k,1);saveCfg();adminPage()});
- q2('[data-hd]').forEach(b=>b.onclick=async()=>{const g=by(b.dataset.hd);if(!g)return;if(g.up){g.status='hidden';await saveMeta(g)}else{const k=CFG.hidden.indexOf(g.id);if(k<0)CFG.hidden.push(g.id);else CFG.hidden.splice(k,1);saveCfg()}calcCats();adminPage()});
- q2('[data-ed]').forEach(b=>b.onclick=()=>openUp(by(b.dataset.ed)));
- q2('[data-dl]').forEach(b=>b.onclick=()=>delGame(by(b.dataset.dl)));
- q2('[data-ban]').forEach(b=>b.onclick=()=>{const a=users();if(!a[b.dataset.ban])return;a[b.dataset.ban].banned=!a[b.dataset.ban].banned;lsSet(UK,a);applyUser();adminPage()});
- q2('[data-ud]').forEach(b=>b.onclick=()=>{if(!confirm('حذف نهائي؟'))return;const a=users();delete a[b.dataset.ud];lsSet(UK,a);applyUser();adminPage()});
- const ca=$('#cfa');if(ca)ca.onchange=()=>{CFG.approval=ca.checked;saveCfg();toast('✅')};
- const cs=$('#cfs');if(cs)cs.onclick=()=>{CFG.announce=$('#cfn').value.trim();saveCfg();toast('✅')};
- const ao=$('#aout');if(ao)ao.onclick=adminOut;
-}
-
-/* ============================================================
-   الإقلاع
-   ============================================================ */
-window.openUp=openUp;
-window.addEventListener('hashchange',route);
-document.addEventListener('change',e=>{
- if(e.target.id!=='srt')return;
- const v=e.target.value,l=[...LASTL];
- if(v==='new')l.sort((a,b)=>new Date(b.date)-new Date(a.date));
- if(v==='top')l.sort((a,b)=>plays(b)-plays(a));
- if(v==='az')l.sort((a,b)=>String(a.title||'').localeCompare(String(b.title||''),'ar'));
- const lg=$('#lg');if(lg)lg.innerHTML=l.map(tile).join('');
-});
-addEventListener('keydown',e=>{
- if(e.key==='/'&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)){e.preventDefault();if(q)q.focus()}
-});
-try{if(!localStorage.getItem('pv_ck')){const ck=$('#ck');if(ck)ck.style.display='flex'}}catch(e){}
-const cka=$('#cka');if(cka)cka.onclick=()=>{try{localStorage.setItem('pv_ck','1')}catch(e){}const ck=$('#ck');if(ck)ck.style.display='none'};
-
-(async()=>{
- await loadSaved();
+(async function init(){
  applyUser();
+ await loadSaved();
+ calcCats();
  ROUTE_READY=true;
+ window.addEventListener('hashchange',route);
  route();
+ // إخفاء بانر الكوكيز
+ const ck=$('#ck');if(ck&&!localStorage.getItem('pv_ck')){ck.style.display='flex';
+  $('#cka').onclick=()=>{localStorage.setItem('pv_ck','1');ck.style.display='none'}}
+ // مسح الـ blobs عند تغيير الصفحة
+ window.addEventListener('hashchange',()=>{if(!location.hash.startsWith('#game-'))clearBlobs()});
 })();
+
+/* أخطاء عامة */
+window.addEventListener('error',e=>{
+ console.error('global',e.error||e.message);
+});
+window.addEventListener('unhandledrejection',e=>{
+ console.error('promise',e.reason);
+});
 </script>
 </body>
 </html>
