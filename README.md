@@ -164,7 +164,7 @@ main:has(.gp){padding-inline:10px;padding-top:calc(70px + env(safe-area-inset-to
   width:140%;
   height:calc(140vh - 135px);
   min-height:520px;
-  max-height:none;
+  max-height:140;
   max-width:140%;
 }
 .pcard .pl.pt{background:#000}
