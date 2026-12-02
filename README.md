@@ -155,26 +155,26 @@ footer{margin-top:40px;padding-top:20px;border-top:1px solid var(--line);color:v
 .diag code{background:#2a1010;padding:1px 6px;border-radius:4px;color:#ffb4b4;font-size:.8rem}
 .warnbar{position:absolute;bottom:10px;left:10px;right:10px;background:#3a2a0d;border:1px solid #ffb454;border-radius:12px;padding:10px 14px;color:#ffd580;font-size:.82rem;z-index:5;display:flex;align-items:center;gap:10px}
 
-/* ===== شاشة لعبة كبيرة بستايل CrazyGames ===== */
-main:has(.gp){max-width:none;padding-inline:14px}
-.gp{grid-template-columns:minmax(0,1fr) 340px;max-width:2000px;gap:16px}
-.pcard{background:#0f1018;border:1px solid var(--line);border-radius:18px;overflow:hidden;box-shadow:0 24px 60px var(--glow)}
-.pcard .pl{aspect-ratio:16/9;width:100%;height:auto;min-height:0;max-height:calc(100vh - 150px);border-radius:0;border:0;box-shadow:none}
-.pcard .pl.pt{aspect-ratio:9/16;height:calc(100vh - 150px);max-height:none;width:auto;max-width:100%;margin-inline:auto}
-.pl:fullscreen,.pl:-webkit-full-screen{aspect-ratio:auto!important;max-height:none!important}
-.pbar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 14px;background:#0f1018;color:#fff;flex-wrap:wrap}
-.gtitle{display:flex;align-items:center;gap:10px;font-weight:800;font-size:1.05rem;min-width:0}
-.gtitle .gi{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:linear-gradient(135deg,var(--main),var(--main2));font-size:1.1rem;flex:none}
-.gtitle b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.pbtns{display:flex;gap:8px;flex-wrap:wrap}
-.pb{min-width:44px;height:40px;padding:0 14px;border-radius:12px;background:#1c1e2e;color:#fff;display:inline-flex;align-items:center;justify-content:center;gap:6px;font-weight:700;font-size:.9rem;transition:.2s;border:1px solid transparent}
-.pb:hover{background:#2a2d45;border-color:var(--main)}
-.pb.on{border-color:var(--main2);color:var(--main2)}
-.pb.d:hover{border-color:#ff4d4d;color:#ff4d4d}
-/* إخفاء القائمة اليمنى عند فتح اللعبة (على الكمبيوتر) */
-@media(min-width:821px){
-  body:has(.gp) aside{display:none}
-  body:has(.gp) main{margin-right:0;padding-inline:10px}
+/* ===== مربع اللعبة بعرض الشاشة كاملاً ===== */
+body:has(.gp) aside{display:none!important}
+body:has(.gp) main{margin-right:0!important;padding-inline:0!important;max-width:none!important}
+.gp{max-width:none!important;width:100%;gap:14px}
+.pcard{border-radius:0!important;border-inline:0!important;width:100%}
+.pcard .pl,
+.pcard .pl.pt{
+  width:100%!important;
+  max-width:none!important;
+  height:calc(100vh - 118px)!important;
+  min-height:560px;
+  border-radius:0!important;
+}
+.pbar{padding-inline:18px}
+/* المحتوى تحت اللعبة يبقى بهوامش مريحة */
+.gp .box,.gp .side,.fade>footer{margin-inline:16px}
+@media(max-width:820px){
+  body:has(.gp) aside{display:block!important}
+  body:has(.gp) main{padding-inline:0!important}
+  .pcard .pl,.pcard .pl.pt{height:75vh!important;min-height:360px}
 }
 </style>
 </head>
