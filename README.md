@@ -207,6 +207,36 @@ body:has(.gp) .gp{
   body:has(.gp) aside{display:block!important}
   .pcard .pl,.pcard .pl.pt{height:75vh!important;min-height:360px!important}
 }
+/* ===== لوحة الأدمن + لمسات ===== */
+.adl{display:flex;flex-direction:column;gap:8px}
+.adr{display:flex;align-items:center;gap:8px;padding:8px 10px;border:1px solid var(--line);border-radius:12px;background:var(--bg)}
+.adi{font-size:1.5rem;width:36px;text-align:center;flex:none}
+.adn{flex:1;min-width:0}
+.adn b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.adn small{color:var(--muted);font-size:.75rem}
+.adr .btn{padding:6px 12px;font-size:.9rem}
+@keyframes pulse{0%,100%{box-shadow:0 10px 28px var(--glow)}50%{box-shadow:0 10px 44px rgba(255,92,147,.6)}}
+.cover .btn{animation:pulse 2.2s ease-in-out infinite}
+@media(prefers-reduced-motion:reduce){.cover .btn,.cover .ic{animation:none}}
+
+/* ===== حجم أكبر + وضع واسع (Theater) ===== */
+body:has(.gp) .gp{grid-template-columns:140px minmax(0,1fr) 140px!important;gap:10px;padding:0 8px!important}
+.pcard .pl,.pcard .pl.pt{height:calc(100vh - 112px)!important;min-height:600px!important}
+body:has(.gp.wide) .gp{grid-template-columns:minmax(0,1fr)!important}
+.gp.wide>.sd{display:none}
+@media(max-width:1000px){
+  body:has(.gp) .gp{grid-template-columns:1fr!important}
+}
+@media(max-width:820px){
+  .pcard .pl,.pcard .pl.pt{height:75vh!important;min-height:360px!important}
+}
+@media(orientation:landscape) and (max-height:520px){
+  body:has(.gp) header{display:none}
+  body:has(.gp) main{padding-top:6px!important}
+  body:has(.gp) .gp{grid-template-columns:1fr!important}
+  .gp>.sd{display:none}
+  .pcard .pl,.pcard .pl.pt{height:calc(100vh - 64px)!important;min-height:0!important}
+}
 </style>
 </head>
 <body>
@@ -267,8 +297,7 @@ body:has(.gp) .gp{
    الإعدادات
    ============================================================ */
 const SITE={name:"PlayVerse",email:"your-email@example.com"};
-let CFG={approval:true,announce:'',hidden:[],hot:[]};
-try{const s=localStorage.getItem('pv_cfg');if(s)Object.assign(CFG,JSON.parse(s))}catch(e){}
+let CFG={approval:true,announce:'',hidden:[],hot:['circle-rush']};
 
 const CTL={kb:'⌨️ لوحة المفاتيح',ms:'🖱️ الماوس',tc:'👆 اللمس',gp:'🎮 يد التحكم'};
 const cid=c=>'c'+[...c].reduce((a,x)=>(a*31+x.charCodeAt(0))>>>0,7).toString(36);
@@ -326,7 +355,7 @@ const hue=t=>[...String(t||'')].reduce((a,c)=>a+c.charCodeAt(0),0)*37%360;
 const grad=g=>`linear-gradient(135deg,hsl(${hue(g.id)},75%,52%),hsl(${(hue(g.id)+55)%360},80%,38%))`;
 const bgOf=g=>g.thumb?`url(${g.thumb}) center/cover`:grad(g);
 const isNew=g=>{try{return(Date.now()-new Date(g.date))/864e5<30}catch(e){return false}};
-const isHot=g=>g.hot||CFG.hot.includes(g.id);
+const isHot=g=>CFG.hot.includes(g.id);
 
 let CATS=[];
 function calcCats(){
@@ -393,27 +422,44 @@ async function sbLoadMeta(){
  const ac=new AbortController();
  const t=setTimeout(()=>ac.abort(),8000);
  try{
-  const r=await fetch(`${SB_URL}/rest/v1/games?select=meta&order=created.desc`,{headers:sbH,signal:ac.signal});
+  const r=await fetch(`${SB_URL}/rest/v1/games?select=id,meta&order=created.desc`,{headers:sbH,signal:ac.signal});
   if(!r.ok)return[];
-  return (await r.json()).map(x=>x.meta);
+  return await r.json();
  }catch(e){return[]}
  finally{clearTimeout(t)}
 }
 const ROWS={};
-async function getRows(g){
+async function getRows(g,onProg){
  if(ROWS[g.id])return ROWS[g.id];
  let rows;
  if(g.files){
+  let done=0;const total=g.files.length;
   rows=await Promise.all(g.files.map(async f=>{
    const r=await fetch(pubURL(g.id,f.k));
    if(!r.ok)throw new Error('تعذر تحميل '+f.p+' ('+r.status+')');
-   return{p:f.p,a:f.a||'',b:await r.blob()};
+   const b=await r.blob();
+   done++;if(onProg)onProg(done,total);
+   return{p:f.p,a:f.a||'',b};
   }));
  }else{
   const db=await idb();
   rows=await new Promise(ok=>{const r=db.transaction('files').objectStore('files').getAll(RNG(g.id));r.onsuccess=()=>ok(r.result||[]);r.onerror=()=>ok([])});
  }
  return ROWS[g.id]=rows;
+}
+async function sbRpc(fn,args){
+ const r=await fetch(`${SB_URL}/rest/v1/rpc/${fn}`,{method:'POST',headers:{...sbH,'Content-Type':'application/json'},body:JSON.stringify(args)});
+ if(!r.ok){
+  let m='';try{m=(await r.json()).message||''}catch(e){}
+  if(/bad code/.test(m))throw new Error('رمز الأدمن غير صحيح');
+  if(r.status===404)throw new Error('دوال الأدمن غير موجودة — نفّذ كود SQL الخاص بالأدمن في Supabase');
+  throw new Error('خطأ '+r.status+' '+m);
+ }
+ return r.json();
+}
+async function sbRemoveFiles(g){
+ if(!g.files||!g.files.length)return;
+ await fetch(`${SB_URL}/storage/v1/object/games`,{method:'DELETE',headers:{...sbH,'Content-Type':'application/json'},body:JSON.stringify({prefixes:g.files.map(f=>g.id+'/'+f.k)})});
 }
 
 /* ============================================================
@@ -504,7 +550,16 @@ const imgURL=(f,W,H)=>new Promise(ok=>{
 });
 
 async function loadSaved(){
- try{(await sbLoadMeta()).forEach(m=>{if(m&&m.id&&!ALL.some(g=>g.id===m.id))ALL.push(m)})}catch(e){}
+ try{
+  for(const row of await sbLoadMeta()){
+   if(row.id==='__config'){
+    const c=row.meta||{};
+    CFG.hot=Array.isArray(c.hot)?c.hot:[];
+    CFG.hidden=Array.isArray(c.hidden)?c.hidden:[];
+    CFG.announce=String(c.announce||'');
+   }else if(row.meta&&row.meta.id&&!ALL.some(g=>g.id===row.meta.id))ALL.push(row.meta);
+  }
+ }catch(e){}
  try{
   const db=await idb();
   const all=await new Promise(ok=>{const r=db.transaction('meta').objectStore('meta').getAll();r.onsuccess=()=>ok(r.result||[]);r.onerror=()=>ok([])});
@@ -649,9 +704,9 @@ addEventListener('beforeunload',clearBlobs);
 /* ============================================================
    التشخيص
    ============================================================ */
-async function diagnose(g){
+async function diagnose(g,onProg){
  try{
-  const rows=await getRows(g);
+  const rows=await getRows(g,onProg);
   if(!rows.length)return{ok:false,reason:'لم يتم العثور على ملفات اللعبة.',fixes:['احذف اللعبة وأعد رفعها.']};
   const html=rows.find(r=>r.p==='index.html');
   if(!html)return{ok:false,reason:'index.html مفقود.',fixes:['أعد الرفع مع اختيار ملف HTML.']};
@@ -801,17 +856,19 @@ function nav(cur){
   it('top','🔥','الأكثر لعباً')+
   it('fav','❤️','المفضلة')+
   it('recent','🕘','لعبت مؤخراً')+
+  it('random','🎲','لعبة عشوائية')+
   (U&&U.role==='dev'?it('mine','🧑‍💻','ألعابي'):it('mine','📤','ألعابي'))+
   (U?it('profile','👤','حسابي'):it('login','🔑','دخول'))+
   '<h4>التصنيفات</h4>'+
   CATS.map(c=>it('cat-'+cid(c),CI[c]||'🎮',c)).join('')+
+  (ADMIN?'<h4>الإدارة</h4>'+it('admin','🛡️','لوحة الأدمن'):'')+
   '<h4>الموقع</h4>'+
   it('about','ℹ️','من نحن')+
   it('contact','✉️','اتصل بنا');
  side.classList.remove('open');
 }
 
-const foot=()=>`<footer><a href="#about">من نحن</a><a href="#privacy">الخصوصية</a><a href="#terms">الشروط</a><a href="#contact">اتصل</a><p style="margin-top:8px">© ${new Date().getFullYear()} ${SITE.name}</p></footer>`;
+const foot=()=>`<footer><a href="#about">من نحن</a><a href="#privacy">الخصوصية</a><a href="#terms">الشروط</a><a href="#contact">اتصل</a><a href="#${ADMIN?'admin':'adminlogin'}">🛡️ الأدمن</a><p style="margin-top:8px">© ${new Date().getFullYear()} ${SITE.name}</p></footer>`;
 
 function heroHTML(){
  const l=[...GAMES.filter(isHot),...[...GAMES].sort((a,b)=>plays(b)-plays(a))].filter((g,i,a)=>a.indexOf(g)===i).slice(0,4);
@@ -832,7 +889,7 @@ function startHero(){
 function home(){
  document.title=SITE.name+" - ألعاب مجانية";
  if(!GAMES.length){app.innerHTML=`<div class="empty"><b>🎮</b>لا توجد ألعاب<br><button class="btn" onclick="openUp()">انشر أول لعبة</button></div>`;return}
- app.innerHTML=`<div class="fade">${heroHTML()}
+ app.innerHTML=`<div class="fade">${CFG.announce?`<div class="ann">📢 ${esc(CFG.announce)}</div>`:''}${heroHTML()}
  <div class="dzb" onclick="openUp()"><span>📤</span><div><b>مطور ألعاب؟ ارفع لعبتك الآن</b><small>index.html + ملفات اللعبة (Unity WebGL مدعوم)</small></div><span class="btn">انشر لعبة</span></div>
  <div class="chips" style="margin-top:12px">${CATS.map(c=>`<a class="chip" href="#cat-${cid(c)}">${CI[c]||'🎮'} ${esc(c)}</a>`).join('')}</div>
  ${rowOf('🔥 الأكثر لعباً',[...GAMES].sort((a,b)=>plays(b)-plays(a)),'#top')}
@@ -870,6 +927,7 @@ function game(id){
     <button class="pb" id="sh" title="مشاركة">🔗</button>
     <button class="pb" id="rl" title="إعادة">↻</button>
     ${canManage(g)?'<button class="pb" id="eg" title="تعديل">✏️</button><button class="pb d" id="dg" title="حذف">🗑</button>':''}
+    <button class="pb" id="wd" title="وضع واسع (إخفاء القوائم الجانبية)">🖥</button>
     <button class="pb" id="fs" title="ملء الشاشة">⛶</button>
    </div>
   </div>
@@ -883,8 +941,9 @@ function game(id){
  const pl=$('#pl');let started=0;
  const start=async()=>{
   if(g.up){
-   toast('جارٍ تحميل اللعبة...');
-   const result=await diagnose(g);
+   const gb=$('#go');
+   if(gb){gb.disabled=true;gb.textContent='⏳ جارٍ التحميل...'}
+   const result=await diagnose(g,(d,t)=>{const b2=$('#go');if(b2)b2.textContent='⏳ تحميل '+d+' / '+t});
    if(!result.ok){showGameFail(g,result.reason);return}
    if(result.fixes&&result.fixes.length)toast(result.fixes[0]);
   }
@@ -937,6 +996,13 @@ function game(id){
  $('#rl').onclick=start;
  $('#fs').onclick=toggleFS;
  $('#fsFloat').onclick=toggleFS;
+ const gpEl=document.querySelector('.gp');
+ try{if(gpEl&&localStorage.getItem('pv_wide')==='1')gpEl.classList.add('wide')}catch(e){}
+ $('#wd').onclick=()=>{
+  const on=gpEl.classList.toggle('wide');
+  try{localStorage.setItem('pv_wide',on?'1':'0')}catch(e){}
+  toast(on?'الوضع الواسع ✅':'عادت القوائم الجانبية');
+ };
 
  document.addEventListener('fullscreenchange',()=>{
   const fsFloat=$('#fsFloat');
@@ -992,6 +1058,12 @@ function route(){
  else if(h==='recent')list('🕘 مؤخراً',S.recent.map(i=>GAMES.find(g=>g.id===i)).filter(Boolean),'لم تلعب بعد');
  else if(h==='login')loginPage();
  else if(h==='profile')profilePage();
+ else if(h==='admin')adminPage();
+ else if(h==='adminlogin')adminLoginPage();
+ else if(h==='random'){
+  if(GAMES.length){location.replace(location.pathname+location.search+'#game-'+GAMES[Math.floor(Math.random()*GAMES.length)].id);return}
+  home();
+ }
  else if(h==='mine')list('📤 ألعابي',ALL.filter(g=>g.up&&canManage(g)),'لم ترفع بعد');
  else if(h.startsWith('cat-')){const c=CATS.find(x=>cid(x)===h.slice(4));if(c)list((CI[c]||'🎮')+' '+esc(c),GAMES.filter(g=>g.cat===c));else home()}
  else if(PAGES[h]){document.title=PAGES[h][0];app.innerHTML=`<div class="fade box"><h2 style="margin-bottom:10px">${PAGES[h][0]}</h2>${PAGES[h][1]}</div>${foot()}`}
@@ -1282,7 +1354,106 @@ async function hashPw(pw,salt){
   return hex(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:new TextEncoder().encode(salt),iterations:120000},k,256));
  }catch(e){let h=5381;for(const c of salt+pw)h=((h<<5)+h+c.charCodeAt(0))>>>0;return 'w'+h.toString(16)}
 }
-const canManage=g=>!!g.up&&(!g.owner||(!!U&&g.owner===U.id));
+/* ============================================================
+   🛡️ الأدمن (الرمز يُفحص في Supabase ولا يوجد داخل هذا الملف)
+   ============================================================ */
+let ADMIN='';
+try{ADMIN=localStorage.getItem('pv_adm')||''}catch(e){}
+
+const canManage=g=>!!g.up&&(!!ADMIN||!g.owner||(!!U&&g.owner===U.id));
+
+async function adminLogin(code){
+ if(!code)throw 'اكتب الرمز';
+ const ok=await sbRpc('admin_check',{code});
+ if(ok!==true)throw 'رمز الأدمن غير صحيح';
+ ADMIN=code;
+ try{localStorage.setItem('pv_adm',code)}catch(e){}
+ renderHead();
+}
+function adminLogout(){
+ ADMIN='';
+ try{localStorage.removeItem('pv_adm')}catch(e){}
+ renderHead();toast('خرجت من وضع الأدمن');go('');route();
+}
+async function saveConfig(){
+ await sbRpc('admin_save_config',{code:ADMIN,cfg:{hot:CFG.hot,hidden:CFG.hidden,announce:CFG.announce}});
+}
+
+/* حذف لعبة (للأدمن، أو لصاحب اللعبة بعد إدخال رمز الأدمن) */
+async function delGame(g,stay){
+ if(!confirm('حذف «'+g.title+'» نهائياً لجميع الزوار؟'))return;
+ let code=ADMIN;
+ if(!code){code=prompt('أدخل رمز الأدمن للحذف:');if(!code)return}
+ try{
+  await sbRpc('admin_delete_game',{gid:g.id,code});
+  sbRemoveFiles(g).catch(()=>{});
+  const i=ALL.findIndex(x=>x.id===g.id);if(i>-1)ALL.splice(i,1);
+  delete ROWS[g.id];
+  try{
+   const db=await idb();
+   const x=db.transaction(['meta','files'],'readwrite');
+   x.objectStore('files').delete(RNG(g.id));
+   x.objectStore('meta').delete(g.id);
+  }catch(e){}
+  calcCats();
+  toast('تم الحذف 🗑');
+  if(stay)adminPage();else{go('');route()}
+ }catch(e){toast('تعذر الحذف: '+((e&&e.message)||e))}
+}
+
+function adminLoginPage(){
+ if(ADMIN){go('admin');return}
+ document.title='دخول الأدمن - '+SITE.name;
+ app.innerHTML=`<div class="fade"><div class="rh" style="max-width:620px;margin-inline:auto"><h2>🛡️ دخول الأدمن</h2></div>
+ <section class="box ac dev" id="ac-admin"><h2>رمز الأدمن</h2><p class="sub">أدخل الرمز للتحكم بالألعاب والإعلانات.</p>
+ <input type="password" placeholder="الرمز" autocomplete="off">
+ <div class="err"></div>
+ <button class="btn sub-b" style="width:100%;padding:12px">دخول</button></section>${foot()}</div>`;
+ const sec=$('#ac-admin'),inp=sec.querySelector('input'),er=sec.querySelector('.err'),btn=sec.querySelector('.sub-b');
+ const submit=async()=>{
+  er.textContent='';btn.disabled=true;
+  try{await adminLogin(inp.value.trim());toast('أهلاً أيها الأدمن 🛡️');go('admin')}
+  catch(e){er.textContent=typeof e==='string'?e:((e&&e.message)||'حدث خطأ')}
+  btn.disabled=false;
+ };
+ btn.onclick=submit;
+ inp.onkeydown=e=>{if(e.key==='Enter')submit()};
+ inp.focus();
+}
+
+function adminPage(){
+ if(!ADMIN){toast('سجّل دخول الأدمن أولاً');go('adminlogin');return}
+ document.title='لوحة الأدمن - '+SITE.name;
+ const row=g=>{
+  const hot=isHot(g),hid=CFG.hidden.includes(g.id);
+  return `<div class="adr" data-id="${esc(g.id)}"><span class="adi">${esc(g.emoji||'🎮')}</span><div class="adn"><b>${esc(g.title)}</b><small>${esc(g.cat||'')} • ${g.up?'☁️ مرفوعة':'مدمجة'}${hid?' • مخفية':''}</small></div>
+  <button class="btn g ${hot?'on':''}" data-a="hot" title="رائج">🔥</button>
+  <button class="btn g ${hid?'on':''}" data-a="hide" title="${hid?'إظهار':'إخفاء'}">${hid?'🙈':'👁'}</button>
+  ${g.up?'<button class="btn g" data-a="edit" title="تعديل">✏️</button><button class="btn g d" data-a="del" title="حذف">🗑</button>':''}</div>`;
+ };
+ app.innerHTML=`<div class="fade"><div class="rh"><h2>🛡️ لوحة الأدمن</h2><button class="btn g d" id="adOut">⎋ خروج الأدمن</button></div>
+ <section class="box"><h3>📢 إعلان للزوار</h3>
+ <input type="text" id="adAnn" maxlength="200" placeholder="اتركه فارغاً لإخفاء الإعلان" value="${esc(CFG.announce)}" style="width:100%;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--text);font:inherit;outline:0;margin:6px 0 10px">
+ <button class="btn" id="adAnnSave">حفظ الإعلان</button></section>
+ <section class="box"><h3>🎮 الألعاب (${ALL.length})</h3><div class="adl">${ALL.map(row).join('')}</div></section>${foot()}</div>`;
+ $('#adOut').onclick=adminLogout;
+ $('#adAnnSave').onclick=async()=>{
+  CFG.announce=$('#adAnn').value.trim();
+  try{await saveConfig();toast('تم حفظ الإعلان ✅')}catch(e){toast((e&&e.message)||'فشل الحفظ')}
+ };
+ document.querySelectorAll('.adr [data-a]').forEach(b=>b.onclick=async()=>{
+  const id=b.closest('.adr').dataset.id,g=ALL.find(x=>x.id===id);
+  if(!g)return;
+  const a=b.dataset.a;
+  if(a==='del'){await delGame(g,true);return}
+  if(a==='edit'){openUp(g);return}
+  try{
+   if(a==='hot')CFG.hot=CFG.hot.includes(id)?CFG.hot.filter(x=>x!==id):[...CFG.hot,id];
+   if(a==='hide')CFG.hidden=CFG.hidden.includes(id)?CFG.hidden.filter(x=>x!==id):[...CFG.hidden,id];
+   await saveConfig();calcCats();adminPage();
+  }catch(e){toast((e&&e.message)||'فشل الحفظ')}
+ });
+}
 
 async function register(role,f){
  const name=f.name.trim(),email=f.email.trim().toLowerCase();
@@ -1319,7 +1490,7 @@ function updUser(p){const all=users();if(!U||!all[U.id])return;Object.assign(all
 
 function renderHead(){
  const h=$('#hacc');if(!h)return;
- h.innerHTML=(U?`<a class="uchip" href="#${U.role==='dev'?'mine':'profile'}"><span>${esc(U.avatar||'😎')}</span><b>${esc(U.name)}</b></a>`:`<a class="btn g lgb" href="#login" style="padding:8px 14px;font-size:.82rem">🔑 <span>دخول</span></a>`);
+ h.innerHTML=(ADMIN?`<a class="uchip" href="#admin"><span>🛡️</span><b>أدمن</b></a>`:'')+(U?`<a class="uchip" href="#${U.role==='dev'?'mine':'profile'}"><span>${esc(U.avatar||'😎')}</span><b>${esc(U.name)}</b></a>`:`<a class="btn g lgb" href="#login" style="padding:8px 14px;font-size:.82rem">🔑 <span>دخول</span></a>`);
 }
 
 const authCard=role=>{const dev=role==='dev';return `<section class="box ac ${dev?'dev':''}" data-role="${role}" data-m="in" id="ac-${role}">
@@ -1378,9 +1549,13 @@ function profilePage(){
    ============================================================ */
 (async function init(){
  applyUser();
+ app.innerHTML='<div class="empty"><b>🎮</b>جارٍ تحميل الألعاب...</div>';
  await loadSaved();
  calcCats();
  ROUTE_READY=true;
+ if(ADMIN)sbRpc('admin_check',{code:ADMIN}).then(ok=>{
+  if(ok!==true){ADMIN='';try{localStorage.removeItem('pv_adm')}catch(e){}renderHead();route()}
+ }).catch(()=>{});
  window.addEventListener('hashchange',route);
  route();
  const ck=$('#ck');if(ck&&!localStorage.getItem('pv_ck')){ck.style.display='flex';
