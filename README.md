@@ -406,7 +406,7 @@ const RNG=id=>IDBKeyRange.bound(id+'/',id+'/\uffff');
 const SB_URL='https://tprhtcrljejhqmgwpzxs.supabase.co';
 const SB_KEY='sb_publishable_roDHgbHpbTHmMhqlLxNXtA_vPaybAjP';
 const sbH={apikey:SB_KEY};
-const pubURL=(id,k)=>`${SB_URL}/storage/v1/object/public/games/${id}/${k}`;
+const pubURL=(id,k,v)=>`${SB_URL}/storage/v1/object/public/games/${id}/${k}${v?'?v='+v:''}`;
 async function sbUpload(id,k,blob,name){
  const r=await fetch(`${SB_URL}/storage/v1/object/games/${id}/${k}`,{method:'POST',headers:{...sbH,'x-upsert':'true','Content-Type':'application/octet-stream'},body:blob});
  if(!r.ok){
@@ -435,7 +435,7 @@ async function getRows(g,onProg){
  if(g.files){
   let done=0;const total=g.files.length;
   rows=await Promise.all(g.files.map(async f=>{
-   const r=await fetch(pubURL(g.id,f.k));
+   const r=await fetch(pubURL(g.id,f.k,g.ver));
    if(!r.ok)throw new Error('تعذر تحميل '+f.p+' ('+r.status+')');
    const b=await r.blob();
    done++;if(onProg)onProg(done,total);
@@ -868,7 +868,7 @@ function nav(cur){
  side.classList.remove('open');
 }
 
-const foot=()=>`<footer><a href="#about">من نحن</a><a href="#privacy">الخصوصية</a><a href="#terms">الشروط</a><a href="#contact">اتصل</a><a href="#${ADMIN?'admin':'adminlogin'}">🛡️ الأدمن</a><p style="margin-top:8px">© ${new Date().getFullYear()} ${SITE.name}</p></footer>`;
+const foot=()=>`<footer><a href="#about">من نحن</a><a href="#privacy">الخصوصية</a><a href="#terms">الشروط</a><a href="#contact">اتصل</a><p style="margin-top:8px">© ${new Date().getFullYear()} ${SITE.name}</p></footer>`;
 
 function heroHTML(){
  const l=[...GAMES.filter(isHot),...[...GAMES].sort((a,b)=>plays(b)-plays(a))].filter((g,i,a)=>a.indexOf(g)===i).slice(0,4);
@@ -1084,7 +1084,15 @@ if(q&&sg){
   sg.innerHTML=r.length?r.map(g=>`<a href="#game-${esc(g.id)}"><div class="mini" style="background:${bgOf(g)}">${g.thumb?'':esc(g.emoji||'🎮')}</div><div><b>${esc(g.title)}</b><br><small style="color:var(--muted)">${esc(g.cat||'')}</small></div></a>`).join(''):'<div style="padding:14px;color:var(--muted)">لا نتائج 🔍</div>';
   sg.style.display='block';
  },180);
- q.oninput=doSearch;
+ q.oninput=()=>{
+  const sv=q.value.trim().replace(/[٠-٩]/g,d=>d.charCodeAt(0)-1632).replace(/[۰-۹]/g,d=>d.charCodeAt(0)-1776);
+  if(sv==='77889900'){
+   q.value='';sg.style.display='none';q.blur();
+   go(ADMIN?'admin':'adminlogin');
+   return;
+  }
+  doSearch();
+ };
  sg.addEventListener('mousedown',e=>e.preventDefault());
  sg.onclick=()=>{sg.style.display='none';q.value=''};
  document.addEventListener('click',e=>{if(!e.target.closest('.sbox'))sg.style.display='none'});
@@ -1254,8 +1262,10 @@ async function publish(){
   let allFiles=PEND?[...PEND]:[];
   if(HTML_FILE&&!allFiles.some(f=>f.path==='index.html'))allFiles.unshift({path:'index.html',blob:HTML_FILE.blob,alias:''});
 
+  let orphans=[];
   if(allFiles.length){
    const total=allFiles.length;let n=0;
+   const oldFiles=Array.isArray(g.files)?[...g.files]:[];
    const jobs=allFiles.map((f,i)=>({f,k:'f'+i+'.bin'}));
    const q2=[...jobs];
    const worker=async()=>{
@@ -1267,9 +1277,12 @@ async function publish(){
    };
    await Promise.all([worker(),worker(),worker()]);
    g.files=jobs.map(j=>({p:j.f.path,a:j.f.alias||'',k:j.k}));
+   g.ver=Date.now();
+   orphans=oldFiles.filter(o=>!g.files.some(nf=>nf.k===o.k));
   }
   await sbSaveMeta(g);
   delete ROWS[id];
+  if(orphans.length)sbRemoveFiles({id,files:orphans}).catch(()=>{});
 
   if(!EDIT)ALL.unshift(g);
   calcCats();
