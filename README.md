@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -9,7 +8,6 @@
 <meta name="description" content="ألعاب متصفح مجانية تعمل على الجوال والكمبيوتر بدون تحميل.">
 
 <style>
-   
 :root{--bg:#0d0e17;--side:#13141f;--card:#1a1c2b;--card2:#232640;--text:#f2f3fb;--muted:#8d92b0;--main:#7c5cff;--main2:#ff5c93;--line:#262944;--glow:rgba(124,92,255,.35);--r:16px}
 :root[data-theme=light]{--bg:#f3f4fb;--side:#fff;--card:#fff;--card2:#eceefa;--text:#161828;--muted:#6a6f8c;--line:#e0e3f2;--glow:rgba(124,92,255,.25)}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
@@ -158,40 +156,19 @@ footer{margin-top:40px;padding-top:20px;border-top:1px solid var(--line);color:v
 .diag code{background:#2a1010;padding:1px 6px;border-radius:4px;color:#ffb4b4;font-size:.8rem}
 .warnbar{position:absolute;bottom:10px;left:10px;right:10px;background:#3a2a0d;border:1px solid #ffb454;border-radius:12px;padding:10px 14px;color:#ffd580;font-size:.82rem;z-index:5;display:flex;align-items:center;gap:10px}
 
-/* ===== اللعبة في الوسط + قوائم الألعاب على الجانبين ===== */
-body:has(.gp) aside{display:none!important}
-body:has(.gp) main{margin:0!important;max-width:none!important;width:100%!important;padding:calc(66px + env(safe-area-inset-top,0px)) 14px 30px!important}
-body:has(.gp) .fade{max-width:none!important;width:100%!important}
-body:has(.gp) .gp{display:grid!important;grid-template-columns:180px minmax(0,1fr) 180px;gap:14px;align-items:start;width:100%!important;max-width:none!important;margin:0!important}
-.gp>div{min-width:0}
-.pcard{width:100%!important;max-width:none!important;border-radius:18px!important;border:1px solid var(--line)!important}
-.pcard .pl,.pcard .pl.pt{
-  width:100%!important;max-width:none!important;
-  aspect-ratio:auto!important;
-  height:calc(100vh - 125px)!important;
-  min-height:560px!important;max-height:none!important;
-  border-radius:0!important;margin:0!important;
-}
-.pcard .pl:fullscreen,.pcard .pl:-webkit-full-screen{width:100vw!important;height:100vh!important;min-height:0!important}
-.pcard .pl.fs-fallback{position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;min-height:0!important;z-index:9999!important}
-.pbar{padding:8px 20px!important}
-.gm .box{margin-inline:0!important}
-.fade>footer{margin-inline:6px!important}
-.sd{display:flex;flex-direction:column;gap:12px;position:sticky;top:76px;max-height:calc(100vh - 90px);overflow-y:auto;scrollbar-width:none}
-.sd::-webkit-scrollbar{display:none}
-.sd .tile{flex:none}
-.sd .th{aspect-ratio:4/3;font-size:2.6rem}
-@media(max-width:1000px){
-  body:has(.gp) .gp{grid-template-columns:1fr!important}
-  .gp>.gm{order:-1}
-  .sd{flex-direction:row;position:static;max-height:none;overflow-x:auto}
-  .sd .tile{flex:0 0 150px}
-}
-@media(max-width:820px){
-  body:has(.gp) aside{display:block!important}
-  .pcard .pl,.pcard .pl.pt{height:75vh!important;min-height:360px!important}
-}
-/* ===== إصلاح: الحاوية بعرض الشاشة كاملاً، القوائم على الأطراف ===== */
+/* ===== شريط اللعبة بستايل CrazyGames ===== */
+.pcard{background:#0f1018;border:1px solid var(--line);border-radius:18px;overflow:hidden;box-shadow:0 24px 60px var(--glow)}
+.pbar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 20px;background:#0f1018;color:#fff;flex-wrap:wrap}
+.gtitle{display:flex;align-items:center;gap:10px;font-weight:800;font-size:1.05rem;min-width:0}
+.gtitle .gi{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:linear-gradient(135deg,var(--main),var(--main2));font-size:1.1rem;flex:none}
+.gtitle b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pbtns{display:flex;gap:8px;flex-wrap:wrap}
+.pb{min-width:44px;height:40px;padding:0 14px;border-radius:12px;background:#1c1e2e;color:#fff;display:inline-flex;align-items:center;justify-content:center;gap:6px;font-weight:700;font-size:.9rem;transition:.2s;border:1px solid transparent}
+.pb:hover{background:#2a2d45;border-color:var(--main)}
+.pb.on{border-color:var(--main2);color:var(--main2)}
+.pb.d:hover{border-color:#ff4d4d;color:#ff4d4d}
+
+/* ===== النسخة الثابتة: اللعبة في الوسط والقوائم على الأطراف ===== */
 body:has(.gp) aside{display:none!important}
 body:has(.gp) main{margin:0!important;max-width:none!important;width:100%!important;padding:calc(66px + env(safe-area-inset-top,0px)) 0 30px!important}
 body:has(.gp) .fade{max-width:none!important;width:100%!important}
@@ -200,18 +177,28 @@ body:has(.gp) .gp{
   grid-template-columns:170px minmax(0,1fr) 170px!important;
   gap:12px;align-items:start;
   box-sizing:border-box;
-  width:100vw!important;max-width:none!important;
-  margin:0 0 0 calc(50% - 50vw)!important;
+  width:100%!important;max-width:none!important;
+  margin:0!important;
   padding:0 12px!important;
 }
 .gp>.gm{min-width:0;width:100%!important;max-width:none!important}
-.pcard .pl,.pcard .pl.pt{width:100%!important;max-width:none!important;height:calc(100vh - 125px)!important;min-height:560px!important;aspect-ratio:auto!important}
-.sd{display:flex!important;flex-direction:column;gap:12px;position:sticky;top:76px;max-height:calc(100vh - 90px);overflow-y:auto;scrollbar-width:none}
+.pcard .pl,.pcard .pl.pt{
+  width:100%!important;max-width:none!important;
+  aspect-ratio:auto!important;
+  height:calc(100vh - 125px)!important;
+  min-height:560px!important;max-height:none!important;
+  border-radius:0!important;margin:0!important;border:0!important;box-shadow:none!important;
+}
+.pcard .pl:fullscreen,.pcard .pl:-webkit-full-screen{width:100vw!important;height:100vh!important;min-height:0!important}
+.pcard .pl.fs-fallback{position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;min-height:0!important;z-index:9999!important}
+.gm .box{margin-inline:0!important}
+.fade>footer{margin-inline:12px!important}
+.sd{display:flex;flex-direction:column;gap:12px;position:sticky;top:76px;max-height:calc(100vh - 90px);overflow-y:auto;scrollbar-width:none}
 .sd::-webkit-scrollbar{display:none}
 .sd .tile{flex:none}
-.fade>footer{margin-inline:12px!important}
+.sd .th{aspect-ratio:4/3;font-size:2.4rem}
 @media(max-width:1000px){
-  body:has(.gp) .gp{grid-template-columns:1fr!important;width:100%!important;margin:0!important}
+  body:has(.gp) .gp{grid-template-columns:1fr!important}
   .gp>.gm{order:-1}
   .sd{flex-direction:row;position:static;max-height:none;overflow-x:auto}
   .sd .tile{flex:0 0 150px}
@@ -269,7 +256,7 @@ body:has(.gp) .gp{
    <button class="btn" id="fp" style="width:100%;margin-top:16px;padding:13px">🔍 فحص ونشر اللعبة</button>
   </div>
  </div>
- <p class="note">⚠️ يتم فحص اللعبة تلقائياً. الألعاب تُحفظ في متصفحك فقط. لضمان عمل Unity WebGL، افتح الموقع عبر HTTPS أو localhost.</p>
+ <p class="note">☁️ الألعاب تُرفع إلى السحابة وتظهر لجميع الزوار على كل الأجهزة. لضمان عمل Unity WebGL، افتح الموقع عبر HTTPS.</p>
 </div></div>
 <div id='ck'><span>🍪 نستخدم ملفات تعريف الارتباط. <a href='#privacy'>سياسة الخصوصية</a></span><button class='btn' id='cka' style='padding:7px 16px;font-size:.82rem'>موافق</button></div>
 <div id="lb"><img alt=""></div>
@@ -385,6 +372,48 @@ const idb=()=>{
 const RNG=id=>IDBKeyRange.bound(id+'/',id+'/\uffff');
 
 /* ============================================================
+   ☁️ التخزين السحابي (Supabase)
+   ============================================================ */
+const SB_URL='https://tprhtcrljejhqmgwpzxs.supabase.co';
+const SB_KEY='sb_publishable_roDHgbHpbTHmMhqlLxNXtA_vPaybAjP';
+const sbH={apikey:SB_KEY};
+const pubURL=(id,k)=>`${SB_URL}/storage/v1/object/public/games/${id}/${k}`;
+async function sbUpload(id,k,blob){
+ const r=await fetch(`${SB_URL}/storage/v1/object/games/${id}/${k}`,{method:'POST',headers:{...sbH,'x-upsert':'true','Content-Type':'application/octet-stream'},body:blob});
+ if(!r.ok)throw new Error('فشل رفع ملف ('+r.status+') — ربما الحجم أكبر من الحد');
+}
+async function sbSaveMeta(g){
+ const r=await fetch(`${SB_URL}/rest/v1/games?on_conflict=id`,{method:'POST',headers:{...sbH,'Content-Type':'application/json',Prefer:'resolution=merge-duplicates'},body:JSON.stringify({id:g.id,meta:g})});
+ if(!r.ok)throw new Error('فشل حفظ بيانات اللعبة ('+r.status+')');
+}
+async function sbLoadMeta(){
+ const ac=new AbortController();
+ const t=setTimeout(()=>ac.abort(),8000);
+ try{
+  const r=await fetch(`${SB_URL}/rest/v1/games?select=meta&order=created.desc`,{headers:sbH,signal:ac.signal});
+  if(!r.ok)return[];
+  return (await r.json()).map(x=>x.meta);
+ }catch(e){return[]}
+ finally{clearTimeout(t)}
+}
+const ROWS={};
+async function getRows(g){
+ if(ROWS[g.id])return ROWS[g.id];
+ let rows;
+ if(g.files){
+  rows=await Promise.all(g.files.map(async f=>{
+   const r=await fetch(pubURL(g.id,f.k));
+   if(!r.ok)throw new Error('تعذر تحميل '+f.p+' ('+r.status+')');
+   return{p:f.p,a:f.a||'',b:await r.blob()};
+  }));
+ }else{
+  const db=await idb();
+  rows=await new Promise(ok=>{const r=db.transaction('files').objectStore('files').getAll(RNG(g.id));r.onsuccess=()=>ok(r.result||[]);r.onerror=()=>ok([])});
+ }
+ return ROWS[g.id]=rows;
+}
+
+/* ============================================================
    MIME
    ============================================================ */
 const MT={html:'text/html',htm:'text/html',js:'text/javascript',mjs:'text/javascript',css:'text/css',json:'application/json',wasm:'application/wasm',png:'image/png',jpg:'image/jpeg',jpeg:'image/jpeg',gif:'image/gif',svg:'image/svg+xml',webp:'image/webp',mp3:'audio/mpeg',ogg:'audio/ogg',wav:'audio/wav',txt:'text/plain',xml:'text/xml',ttf:'font/ttf',woff:'font/woff',woff2:'font/woff2',ico:'image/x-icon',unityweb:'application/octet-stream',data:'application/octet-stream',mem:'application/octet-stream',bin:'application/octet-stream'};
@@ -472,13 +501,16 @@ const imgURL=(f,W,H)=>new Promise(ok=>{
 });
 
 async function loadSaved(){
+ try{(await sbLoadMeta()).forEach(m=>{if(m&&m.id&&!ALL.some(g=>g.id===m.id))ALL.push(m)})}catch(e){}
  try{
   const db=await idb();
   const all=await new Promise(ok=>{const r=db.transaction('meta').objectStore('meta').getAll();r.onsuccess=()=>ok(r.result||[]);r.onerror=()=>ok([])});
   all.forEach(m=>{if(m&&m.id&&!ALL.some(g=>g.id===m.id))ALL.push(m)});
-  calcCats();
  }catch(e){}
-}/* ============================================================
+ calcCats();
+}
+
+/* ============================================================
    ⭐ SHIM — كشف بدء التشغيل لمنع الإيقاف الخاطئ
    ============================================================ */
 const SHIM=`(function(){
@@ -616,8 +648,7 @@ addEventListener('beforeunload',clearBlobs);
    ============================================================ */
 async function diagnose(g){
  try{
-  const db=await idb();
-  const rows=await new Promise(ok=>{const r=db.transaction('files').objectStore('files').getAll(RNG(g.id));r.onsuccess=()=>ok(r.result||[]);r.onerror=()=>ok([])});
+  const rows=await getRows(g);
   if(!rows.length)return{ok:false,reason:'لم يتم العثور على ملفات اللعبة.',fixes:['احذف اللعبة وأعد رفعها.']};
   const html=rows.find(r=>r.p==='index.html');
   if(!html)return{ok:false,reason:'index.html مفقود.',fixes:['أعد الرفع مع اختيار ملف HTML.']};
@@ -650,8 +681,7 @@ async function diagnose(g){
 async function launch(g,f){
  try{
   clearBlobs();GLOG.length=0;
-  const db=await idb();
-  const rows=await new Promise(ok=>{const r=db.transaction('files').objectStore('files').getAll(RNG(g.id));r.onsuccess=()=>ok(r.result||[]);r.onerror=()=>ok([])});
+  const rows=await getRows(g);
   if(!rows.length)throw new Error('ملفات اللعبة مفقودة');
 
   const map={};
@@ -814,7 +844,7 @@ function list(t,l,msg){
 }
 
 /* ============================================================
-   ⭐ صفحة اللعبة — شاشة مكبّرة + شريط بستايل CrazyGames
+   ⭐ صفحة اللعبة — شاشة مكبّرة + قوائم جانبية + شريط بستايل CrazyGames
    ============================================================ */
 function game(id){
  const g=ALL.find(x=>x.id===id);
@@ -850,6 +880,7 @@ function game(id){
  const pl=$('#pl');let started=0;
  const start=async()=>{
   if(g.up){
+   toast('جارٍ تحميل اللعبة...');
    const result=await diagnose(g);
    if(!result.ok){showGameFail(g,result.reason);return}
    if(result.fixes&&result.fixes.length)toast(result.fixes[0]);
@@ -874,6 +905,7 @@ function game(id){
   }
  };
 
+ // ⭐ ملء الشاشة الحقيقي + fallback iOS
  const toggleFS=async()=>{
   if(!started)await start();
   await sleep(100);
@@ -940,7 +972,9 @@ window.addEventListener('message',e=>{
   if(g)showGameWarning(g,'Unity لم يبدأ بعد — جارٍ المحاولة...');
  }
 });
-const _lb=$('#lb');if(_lb)_lb.onclick=()=>_lb.style.display='none';/* ============================================================
+const _lb=$('#lb');if(_lb)_lb.onclick=()=>_lb.style.display='none';
+
+/* ============================================================
    التوجيه
    ============================================================ */
 let ROUTE_READY=false;
@@ -1123,11 +1157,12 @@ function clearGameFiles(){
 async function setCover(f){if(f&&f.type&&f.type.startsWith('image/')){COVER=await imgURL(f,800,450);renderCover()}}
 async function addShots(fs){for(const f of [...fs]){if(SHOTS.length>=4)break;if(f.type&&f.type.startsWith('image/')){const u=await imgURL(f,800,450);if(u)SHOTS.push(u)}}renderShots()}
 
+/* ☁️ النشر إلى السحابة */
 async function publish(){
  const t=$('#ft').value.trim();
  if(!t)return toast('اكتب اسم اللعبة');
  if(!EDIT&&!HTML_FILE)return toast('أضف ملف index.html أولاً');
- const b=$('#fp'),old=b.textContent;b.disabled=true;b.textContent='جارٍ الحفظ...';
+ const b=$('#fp'),old=b.textContent;b.disabled=true;b.textContent='جارٍ الرفع...';
  try{
   const how=$('#fh').value.split('\n').map(x=>x.trim()).filter(Boolean);
   const base={
@@ -1139,20 +1174,34 @@ async function publish(){
    ori:$('#fo').value,author:$('#fa').value.trim()||(U&&U.studio)||'مطوّر مستقل'
   };
   const id=EDIT?EDIT.id:(t.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'game')+'-'+Date.now().toString(36);
-  const g=EDIT?Object.assign(EDIT,base):{id,...base,path:'',date:new Date().toISOString().slice(0,10),seed:0,hot:0,up:1,owner:U?U.id:'admin',status:'live'};
+  const g=EDIT?Object.assign(EDIT,base):{id,...base,date:new Date().toISOString().slice(0,10),seed:0,hot:0,up:1,owner:U?U.id:'admin',status:'live'};
+
   let allFiles=PEND?[...PEND]:[];
   if(HTML_FILE&&!allFiles.some(f=>f.path==='index.html'))allFiles.unshift({path:'index.html',blob:HTML_FILE.blob,alias:''});
-  const db=await idb();
-  await new Promise((ok,no)=>{const x=db.transaction(['meta','files'],'readwrite'),fs=x.objectStore('files');
-   if(allFiles.length){if(!EDIT||(PEND&&PEND.length))fs.delete(RNG(id));allFiles.forEach(f=>fs.put({p:f.path,b:f.blob,a:f.alias||''},id+'/'+f.path))}
-   x.objectStore('meta').put(g);x.oncomplete=ok;x.onerror=()=>no(x.error);x.onabort=()=>no(x.error);
-  });
+
+  if(allFiles.length){
+   const total=allFiles.length;let n=0;
+   const jobs=allFiles.map((f,i)=>({f,k:'f'+i+'.bin'}));
+   const q2=[...jobs];
+   const worker=async()=>{
+    while(q2.length){
+     const j=q2.shift();
+     await sbUpload(id,j.k,j.f.blob);
+     n++;setInfo(`رفع ${n}/${total}...`,10+85*n/total);
+    }
+   };
+   await Promise.all([worker(),worker(),worker()]);
+   g.files=jobs.map(j=>({p:j.f.path,a:j.f.alias||'',k:j.k}));
+  }
+  await sbSaveMeta(g);
+  delete ROWS[id];
+
   if(!EDIT)ALL.unshift(g);
   calcCats();
   const wasEdit=!!EDIT;closeUp();
   toast(wasEdit?'تم الحفظ ✅':'تم النشر 🎉');
   if(location.hash==='#game-'+id)route();else go('game-'+id);
- }catch(e){toast('فشل: '+((e&&e.message)||'ربما المساحة ممتلئة'))}
+ }catch(e){toast('فشل: '+((e&&e.message)||'خطأ غير معروف'))}
  b.disabled=false;b.textContent=old;
 }
 
