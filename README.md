@@ -378,9 +378,12 @@ const SB_URL='https://tprhtcrljejhqmgwpzxs.supabase.co';
 const SB_KEY='sb_publishable_roDHgbHpbTHmMhqlLxNXtA_vPaybAjP';
 const sbH={apikey:SB_KEY};
 const pubURL=(id,k)=>`${SB_URL}/storage/v1/object/public/games/${id}/${k}`;
-async function sbUpload(id,k,blob){
+async function sbUpload(id,k,blob,name){
  const r=await fetch(`${SB_URL}/storage/v1/object/games/${id}/${k}`,{method:'POST',headers:{...sbH,'x-upsert':'true','Content-Type':'application/octet-stream'},body:blob});
- if(!r.ok)throw new Error('فشل رفع ملف ('+r.status+') — ربما الحجم أكبر من الحد');
+ if(!r.ok){
+  let body='';try{body=(await r.text()).slice(0,220)}catch(e){}
+  throw new Error('فشل رفع «'+(name||k)+'» ('+(blob.size/1048576).toFixed(1)+' MB) — '+r.status+' '+body);
+ }
 }
 async function sbSaveMeta(g){
  const r=await fetch(`${SB_URL}/rest/v1/games?on_conflict=id`,{method:'POST',headers:{...sbH,'Content-Type':'application/json',Prefer:'resolution=merge-duplicates'},body:JSON.stringify({id:g.id,meta:g})});
@@ -1186,7 +1189,7 @@ async function publish(){
    const worker=async()=>{
     while(q2.length){
      const j=q2.shift();
-     await sbUpload(id,j.k,j.f.blob);
+     await sbUpload(id,j.k,j.f.blob,j.f.path);
      n++;setInfo(`رفع ${n}/${total}...`,10+85*n/total);
     }
    };
@@ -1201,7 +1204,11 @@ async function publish(){
   const wasEdit=!!EDIT;closeUp();
   toast(wasEdit?'تم الحفظ ✅':'تم النشر 🎉');
   if(location.hash==='#game-'+id)route();else go('game-'+id);
- }catch(e){toast('فشل: '+((e&&e.message)||'خطأ غير معروف'))}
+ }catch(e){
+  console.error('publish',e);
+  toast('فشل النشر — التفاصيل في نافذة الرفع');
+  try{setInfo('❌ '+((e&&e.message)||e),0)}catch(_){}
+ }
  b.disabled=false;b.textContent=old;
 }
 
