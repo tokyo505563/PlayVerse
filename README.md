@@ -207,6 +207,69 @@ body:has(.gp) .gp{
   body:has(.gp) aside{display:block!important}
   .pcard .pl,.pcard .pl.pt{height:75vh!important;min-height:360px!important}
 }
+/* ===== v3: هوية احترافية ===== */
+:root[data-accent=blue]{--main:#3b82f6;--main2:#06b6d4;--glow:rgba(59,130,246,.35)}
+:root[data-accent=green]{--main:#10b981;--main2:#84cc16;--glow:rgba(16,185,129,.35)}
+:root[data-accent=orange]{--main:#f97316;--main2:#eab308;--glow:rgba(249,115,22,.35)}
+:root[data-accent=rose]{--main:#ec4899;--main2:#f43f5e;--glow:rgba(236,72,153,.35)}
+body{background-image:radial-gradient(900px 500px at 85% -5%,color-mix(in srgb,var(--main) 16%,transparent),transparent),radial-gradient(700px 400px at 5% 30%,color-mix(in srgb,var(--main2) 10%,transparent),transparent);background-attachment:fixed}
+.stat-strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin:16px 0}
+.st{position:relative;overflow:hidden;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;display:flex;flex-direction:column;align-items:center;gap:2px}
+.st span{font-size:1.4rem}
+.st b{font-size:1.7rem;font-weight:900;background:linear-gradient(90deg,var(--main),var(--main2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.st small{color:var(--muted);font-size:.78rem}
+.catgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.catc{--h:260;display:flex;flex-direction:column;gap:2px;padding:16px;border-radius:var(--r);color:#fff;background:linear-gradient(135deg,hsl(var(--h),70%,52%),hsl(calc(var(--h) + 50),75%,36%));transition:transform .2s,box-shadow .2s;position:relative;overflow:hidden}
+.catc:hover{transform:translateY(-4px);box-shadow:0 16px 36px rgba(0,0,0,.35)}
+.catc .ce{font-size:2.2rem;filter:drop-shadow(0 6px 10px rgba(0,0,0,.3))}
+.catc b{font-size:1rem}
+.catc small{opacity:.8;font-size:.75rem}
+.catc:after{content:"";position:absolute;inset-inline-end:-18px;bottom:-18px;width:80px;height:80px;border-radius:50%;background:rgba(255,255,255,.12)}
+.devgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.devc{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:var(--r);background:var(--card);border:1px solid var(--line);transition:.2s}
+.devc:hover{border-color:var(--main);transform:translateY(-3px);box-shadow:0 14px 30px var(--glow)}
+.dav{width:52px;height:52px;border-radius:16px;display:grid;place-items:center;font-size:1.7rem;flex:none;color:#fff}
+.dav.big{width:96px;height:96px;border-radius:26px;font-size:3rem;box-shadow:0 18px 40px rgba(0,0,0,.35)}
+.dinfo{min-width:0}
+.dinfo b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dinfo small{color:var(--muted);font-size:.78rem}
+.vf{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;background:var(--main);color:#fff;font-size:.65rem;vertical-align:middle}
+.devhead{--h:260;display:flex;align-items:center;gap:20px;flex-wrap:wrap;padding:26px;border-radius:22px;margin-bottom:6px;color:#fff;background:linear-gradient(135deg,hsl(var(--h),60%,38%),hsl(calc(var(--h) + 60),65%,24%));box-shadow:0 24px 60px var(--glow)}
+.devhead h1{font-size:1.7rem;font-weight:900}
+.devhead p{opacity:.85;max-width:560px;margin:4px 0 10px}
+.cta{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:22px;margin:22px 0;border-radius:20px;background:linear-gradient(135deg,var(--main),var(--main2));color:#fff;box-shadow:0 20px 50px var(--glow)}
+.cta div{flex:1;min-width:200px}
+.cta h3{font-size:1.2rem;margin-bottom:4px}
+.cta p{opacity:.92;font-size:.9rem;color:#fff}
+.cta .btn{background:#fff;color:#111;box-shadow:none}
+.rank{position:absolute;top:8px;right:8px;z-index:1;min-width:30px;height:30px;padding:0 6px;border-radius:10px;display:grid;place-items:center;background:rgba(0,0,0,.62);backdrop-filter:blur(6px);color:#fff;font-weight:900;font-size:.9rem}
+.toolbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.rtools{display:flex;align-items:center;gap:10px}
+.sel{background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:12px;padding:7px 12px;font:inherit;font-size:.85rem;outline:0}
+.sel:focus{border-color:var(--main)}
+button.chip{font:inherit;cursor:pointer}
+.chip.on{border-color:var(--main);color:var(--text);background:var(--card2)}
+footer.ft{text-align:start;margin-top:48px;padding-top:28px}
+.ftg{display:grid;grid-template-columns:1.6fr 1fr 1fr 1fr;gap:24px}
+footer.ft h5{font-size:.85rem;margin-bottom:8px;color:var(--text)}
+footer.ft a{display:block;margin:0 0 6px;color:var(--muted);font-size:.85rem}
+footer.ft a:hover{color:var(--main)}
+footer.ft p{margin:8px 0 0;line-height:1.8}
+.ft .cp{text-align:center;margin-top:22px;padding-top:14px;border-top:1px solid var(--line);font-size:.78rem}
+@media(max-width:700px){.ftg{grid-template-columns:1fr 1fr}.ftb{grid-column:1/-1}}
+.sharerow{display:flex;gap:8px;flex-wrap:wrap}
+.sharerow .btn{padding:8px 14px;font-size:.85rem}
+.doc h3{margin:18px 0 6px;font-size:1.05rem}
+.doc p,.doc li{color:var(--muted);line-height:1.9}
+.doc ul,.doc ol{padding-right:22px}
+details{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin:8px 0}
+details summary{cursor:pointer;font-weight:700}
+details[open] summary{margin-bottom:6px;color:var(--main)}
+details p{color:var(--muted);line-height:1.9}
+#totop{position:fixed;bottom:20px;left:16px;width:44px;height:44px;border-radius:14px;background:linear-gradient(135deg,var(--main),var(--main2));color:#fff;font-size:1.2rem;z-index:40;opacity:0;pointer-events:none;transition:.25s;box-shadow:0 10px 28px var(--glow)}
+#totop.s{opacity:1;pointer-events:auto}
+@media(max-width:600px){#acc{display:none}}
+
 /* ===== لوحة الأدمن + لمسات ===== */
 .adl{display:flex;flex-direction:column;gap:8px}
 .adr{display:flex;align-items:center;gap:8px;padding:8px 10px;border:1px solid var(--line);border-radius:12px;background:var(--bg)}
@@ -246,6 +309,7 @@ body:has(.gp.wide) .gp{grid-template-columns:minmax(0,1fr)!important}
   <div class="sbox"><i>🔍</i><input id="q" type="search" placeholder="ابحث بين الألعاب..." autocomplete="off"><div id="sug"></div></div>
   <span id="hacc" style="display:flex"></span>
   <button class="btn upb" id="up" style="padding:8px 16px;font-size:.85rem">＋ <span>انشر لعبة</span></button>
+  <button class="ib" id="acc" aria-label="اللون" title="تغيير لون الموقع">🎨</button>
   <button class="ib" id="th" aria-label="الوضع">🌓</button>
 </header>
 <aside id="side"></aside>
@@ -283,6 +347,8 @@ body:has(.gp.wide) .gp{grid-template-columns:minmax(0,1fr)!important}
    <label class="fl">أدوات التحكم</label>
    <div class="cl"><label><input type="checkbox" class="ctl" value="kb">⌨️ لوحة المفاتيح</label><label><input type="checkbox" class="ctl" value="ms">🖱️ الماوس</label><label><input type="checkbox" class="ctl" value="tc">👆 اللمس</label><label><input type="checkbox" class="ctl" value="gp">🎮 يد التحكم</label></div>
    <div class="fr2"><div><label class="fl">وسوم</label><input type="text" id="fg" placeholder="سريع، ممتع"></div><div><label class="fl">المطوّر</label><input type="text" id="fa" maxlength="30"></div></div>
+   <label class="fl">نبذة عن المطوّر (تظهر في صفحتك)</label><input type="text" id="fb" maxlength="160">
+   <label class="fl">رابط موقعك أو حسابك (اختياري)</label><input type="text" id="fk" placeholder="https://" dir="ltr">
    <button class="btn" id="fp" style="width:100%;margin-top:16px;padding:13px">🔍 فحص ونشر اللعبة</button>
   </div>
  </div>
@@ -290,6 +356,7 @@ body:has(.gp.wide) .gp{grid-template-columns:minmax(0,1fr)!important}
 </div></div>
 <div id='ck'><span>🍪 نستخدم ملفات تعريف الارتباط. <a href='#privacy'>سياسة الخصوصية</a></span><button class='btn' id='cka' style='padding:7px 16px;font-size:.82rem'>موافق</button></div>
 <div id="lb"><img alt=""></div>
+<button id="totop" aria-label="للأعلى">↑</button>
 <div id="toast"></div><script>
 'use strict';
 
@@ -312,10 +379,36 @@ const ALL=[
 ];
 const GAMES=[];
 const PAGES={
- about:["من نحن","<p>"+SITE.name+" منصة ألعاب متصفح مجانية.</p>"],
- privacy:["سياسة الخصوصية","<p>نحترم خصوصيتك. نخزّن تفضيلاتك على جهازك فقط.</p>"],
- terms:["شروط الاستخدام","<p>الألعاب للاستخدام الشخصي والترفيه.</p>"],
- contact:["اتصل بنا","<p>📧 <b>"+SITE.email+"</b></p>"]
+ about:["من نحن",`<div class="doc"><p>${SITE.name} منصة ألعاب متصفح مجانية تعمل على الجوال والكمبيوتر بدون تحميل أو تسجيل.</p>
+ <h3>🎯 رؤيتنا</h3><p>أن نجمع ألعاباً ممتعة في مكان واحد، ونمنح المطورين المستقلين منصة بسيطة لنشر ألعابهم ووصولها لجمهور حقيقي.</p>
+ <h3>✨ ماذا نقدم؟</h3><ul><li>ألعاب مجانية تعمل مباشرة من المتصفح.</li><li>أدوات نشر سهلة للمطورين: ارفع المجلد أو ملف zip وانتهى.</li><li>صفحة خاصة لكل مطوّر وإحصائيات حقيقية لألعابه.</li></ul>
+ <p><a class="btn" href="#docs">📘 دليل النشر للمطورين</a></p></div>`],
+ privacy:["سياسة الخصوصية",`<div class="doc"><p>نحترم خصوصيتك ونجمع أقل قدر ممكن من البيانات.</p>
+ <h3>ما الذي نخزّنه؟</h3><ul><li>تفضيلاتك (المفضلة، آخر ما لعبت، الوضع الليلي) على جهازك فقط.</li><li>حسابات اللاعبين والمطورين محلية على جهازك ولا تُرسل لأي خادم.</li><li>الألعاب التي ينشرها المطورون وبياناتها (الاسم، الوصف، الغلاف) تُخزَّن على خوادمنا وتظهر لجميع الزوار.</li><li>عدّادات التشغيل والإعجابات أرقام مجهولة بلا هوية.</li></ul>
+ <h3>ملفات تعريف الارتباط</h3><p>نستخدم التخزين المحلي لحفظ تفضيلاتك فقط، ولا نستخدمه للتتبع الإعلاني.</p>
+ <h3>التواصل</h3><p>لأي استفسار عن خصوصيتك راسلنا من صفحة <a href="#contact">اتصل بنا</a>.</p></div>`],
+ terms:["شروط الاستخدام",`<div class="doc"><p>باستخدامك الموقع فإنك توافق على الشروط التالية:</p>
+ <ul><li>الألعاب للاستخدام الشخصي والترفيه.</li><li>يلتزم المطوّر بأنه يملك حقوق لعبته أو مصرّح له بنشرها، ولا يجوز نشر محتوى مخالف للقانون أو مسيء أو ينتهك حقوق الآخرين.</li><li>يحق للإدارة إخفاء أو حذف أي لعبة مخالفة دون إشعار مسبق.</li><li>لا نتحمل مسؤولية محتوى الألعاب التي ينشرها المطورون.</li><li>يمكن تعديل هذه الشروط في أي وقت.</li></ul>
+ <p>للإبلاغ عن لعبة مخالفة استخدم زر «🚩 إبلاغ» في صفحة اللعبة.</p></div>`],
+ contact:["اتصل بنا",`<div class="doc"><p>يسعدنا سماع رأيك أو اقتراحك أو بلاغك.</p>
+ <p>📧 <b>${SITE.email}</b></p>
+ <p><a class="btn" href="mailto:${SITE.email}">✉️ أرسل رسالة</a></p>
+ <h3>قبل أن تراسلنا</h3><p>قد تجد إجابتك في <a href="#faq">الأسئلة الشائعة</a> أو في <a href="#docs">دليل المطورين</a>.</p></div>`],
+ faq:["الأسئلة الشائعة",`<div class="doc">
+ <details><summary>هل الألعاب مجانية؟</summary><p>نعم، جميع الألعاب مجانية وتعمل مباشرة من المتصفح.</p></details>
+ <details><summary>هل أحتاج لإنشاء حساب للعب؟</summary><p>لا. الحساب اختياري، ويفيدك لحفظ مفضلتك وآخر ما لعبت.</p></details>
+ <details><summary>كيف أنشر لعبتي؟</summary><p>اضغط «انشر لعبة» في الأعلى، واختر ملف index.html ثم مجلد اللعبة أو ملف zip، وأضف الغلاف والوصف. التفاصيل في <a href="#docs">دليل المطورين</a>.</p></details>
+ <details><summary>هل تدعمون ألعاب Unity؟</summary><p>نعم، ارفع مجلد Build كاملاً مع index.html. الملفات المضغوطة بصيغة br وgz تُفك تلقائياً.</p></details>
+ <details><summary>ما الحجم الأقصى للعبة؟</summary><p>الحد الأقصى لكل ملف 50MB. اضغط الصور والأصوات لتقليل الحجم.</p></details>
+ <details><summary>لماذا لا تعمل لعبتي؟</summary><p>تأكد أن index.html في جذر المجلد وأن المسارات نسبية، وراجع «سجل اللعبة» أسفل شاشة اللعب لمعرفة الأخطاء.</p></details>
+ <details><summary>كيف أبلغ عن لعبة مخالفة؟</summary><p>من صفحة اللعبة اضغط «🚩 إبلاغ» وسيفتح لك بريداً جاهزاً للإرسال.</p></details></div>`],
+ docs:["دليل المطورين",`<div class="doc">
+ <h3>🚀 انشر لعبتك في 3 خطوات</h3><ol><li>جهّز لعبتك كمجلد فيه ملف <b>index.html</b> في الجذر (أو ملف zip).</li><li>اضغط «انشر لعبة» واختر index.html ثم المجلد أو الملفات.</li><li>أضف الغلاف واللقطات والوصف ثم «فحص ونشر».</li></ol>
+ <h3>🎮 الأنواع المدعومة</h3><ul><li>HTML5 / JavaScript / Canvas / Phaser.</li><li>Unity WebGL: ارفع مجلد Build كاملاً.</li><li>Godot وConstruct وأي محرك يصدّر للويب.</li></ul>
+ <h3>📏 المتطلبات</h3><ul><li>ملف index.html في الجذر.</li><li>مسارات الملفات نسبية (مثل ./game.js).</li><li>الحد الأقصى لكل ملف 50MB.</li><li>غلاف بنسبة 16:9، ويمكن إضافة 4 لقطات شاشة.</li></ul>
+ <h3>✅ نصائح لتنجح لعبتك</h3><ul><li>اجعل أول 10 ثوانٍ ممتعة وواضحة.</li><li>أضف وصفاً قصيراً جذاباً ووسوماً مناسبة.</li><li>حدّد أدوات التحكم (لوحة مفاتيح، لمس، ماوس).</li><li>اجعل اللعبة تتكيف مع الجوال والكمبيوتر.</li></ul>
+ <h3>📊 تابع نتائجك</h3><p>من «لوحة المطوّر» ترى عدد التشغيلات والإعجابات لكل لعبة، وتعدّلها أو تحذفها. وصفحتك العامة تظهر في قسم <a href="#devs">المطورون</a>.</p>
+ <p><button class="btn" onclick="openUp()">＋ انشر لعبتك الآن</button></p></div>`]
 };
 const DEMOS={
 memory:`<!DOCTYPE html><html><body style="margin:0;background:#12131f;color:#fff;font-family:Arial;display:flex;flex-direction:column;align-items:center;justify-content:center;height:100vh;user-select:none"><div id=i style="margin-bottom:10px;font-size:18px">الحركات: 0</div><div id=g style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;width:min(90vw,70vh)"></div><script>var E='🍎🍌🍇🍒🍉🥝🍑🍋'.match(/./gu),a=E.concat(E).sort(function(){return Math.random()-.5}),o=[],m=0,done=0,g=document.getElementById('g');a.forEach(function(e){var c=document.createElement('div');c.style.cssText='aspect-ratio:1;border-radius:14px;background:#7c5cff;display:grid;place-items:center;font-size:min(9vw,8vh);cursor:pointer';c.onclick=function(){if(o.length>1||c.dataset.u)return;c.dataset.u=1;c.style.background='#232640';c.textContent=e;o.push(c);if(o.length==2){m++;document.getElementById('i').textContent='الحركات: '+m;if(o[0].textContent==o[1].textContent){o=[];if(++done==8)document.getElementById('i').textContent='🎉 أنهيتها في '+m+' حركة!'}else setTimeout(function(){o.forEach(function(x){x.textContent='';x.style.background='#7c5cff';delete x.dataset.u});o=[]},700)}};g.appendChild(c)});<\/script></body></html>`,
@@ -335,6 +428,9 @@ const fmt=n=>{n=+n||0;return n>=1000?(n/1000).toFixed(n>=10000?0:1)+'K':String(n
 const go=h=>{try{location.hash=h}catch(e){}};
 const debounce=(fn,ms=200)=>{let t;return(...a)=>{clearTimeout(t);t=setTimeout(()=>fn(...a),ms)}};
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const safeLink=u=>/^https?:\/\//i.test(String(u||'').trim())?String(u).trim():'';
+const cleanLink=u=>{u=String(u||'').trim();if(!u)return '';if(!/^https?:\/\//i.test(u))u='https://'+u;return safeLink(u).slice(0,200)};
+const devName=g=>((g.author||'').trim())||'مطوّر مستقل';
 
 /* ============================================================
    الحالة
@@ -350,7 +446,9 @@ function loadS(){S={likes:{},fav:[],recent:[],plays:{}};
  if(typeof S.plays!=='object'||!S.plays)S.plays={};
 }
 const save=()=>{try{localStorage.setItem(skey(),JSON.stringify(S))}catch(e){}};
-const plays=g=>{const base=+g.seed||0;const extra=S.plays&&S.plays[g.id]?+S.plays[g.id]:0;return base+extra};
+const STATS={};let STATS_OK=false;
+const plays=g=>{const base=+g.seed||0;const st=STATS[g.id];const extra=STATS_OK?(st?+st.plays||0:0):(S.plays&&S.plays[g.id]?+S.plays[g.id]:0);return base+extra};
+const likesOf=g=>{const st=STATS[g.id];return Math.round((+g.seed||0)/40)+(STATS_OK?(st?+st.likes||0:0):(S.likes&&S.likes[g.id]==1?1:0))};
 const hue=t=>[...String(t||'')].reduce((a,c)=>a+c.charCodeAt(0),0)*37%360;
 const grad=g=>`linear-gradient(135deg,hsl(${hue(g.id)},75%,52%),hsl(${(hue(g.id)+55)%360},80%,38%))`;
 const bgOf=g=>g.thumb?`url(${g.thumb}) center/cover`:grad(g);
@@ -457,6 +555,30 @@ async function sbRpc(fn,args){
  }
  return r.json();
 }
+async function sbLoadStats(){
+ const ac=new AbortController();
+ const t=setTimeout(()=>ac.abort(),6000);
+ try{
+  const r=await fetch(`${SB_URL}/rest/v1/game_stats?select=id,plays,likes`,{headers:sbH,signal:ac.signal});
+  if(!r.ok)return;
+  (await r.json()).forEach(x=>{STATS[x.id]=x});
+  STATS_OK=true;
+ }catch(e){}
+ finally{clearTimeout(t)}
+}
+function bumpPlay(id){
+ try{if(sessionStorage.getItem('pvp:'+id))return;sessionStorage.setItem('pvp:'+id,'1')}catch(e){}
+ if(!STATS_OK)return;
+ STATS[id]=STATS[id]||{id,plays:0,likes:0};
+ STATS[id].plays=(+STATS[id].plays||0)+1;
+ sbRpc('bump_play',{gid:id}).catch(()=>{});
+}
+function bumpLike(id,d){
+ if(!STATS_OK)return;
+ STATS[id]=STATS[id]||{id,plays:0,likes:0};
+ STATS[id].likes=Math.max(0,(+STATS[id].likes||0)+d);
+ sbRpc('bump_like',{gid:id,delta:d}).catch(()=>{});
+}
 async function sbRemoveFiles(g){
  if(!g.files||!g.files.length)return;
  await fetch(`${SB_URL}/storage/v1/object/games`,{method:'DELETE',headers:{...sbH,'Content-Type':'application/json'},body:JSON.stringify({prefixes:g.files.map(f=>g.id+'/'+f.k)})});
@@ -550,6 +672,7 @@ const imgURL=(f,W,H)=>new Promise(ok=>{
 });
 
 async function loadSaved(){
+ const stP=sbLoadStats();
  try{
   for(const row of await sbLoadMeta()){
    if(row.id==='__config'){
@@ -565,6 +688,7 @@ async function loadSaved(){
   const all=await new Promise(ok=>{const r=db.transaction('meta').objectStore('meta').getAll();r.onsuccess=()=>ok(r.result||[]);r.onerror=()=>ok([])});
   all.forEach(m=>{if(m&&m.id&&!ALL.some(g=>g.id===m.id))ALL.push(m)});
  }catch(e){}
+ await stP;
  calcCats();
 }
 
@@ -846,7 +970,7 @@ function tile(g){
  const img=g.thumb?`<img src="${esc(g.thumb)}" alt="${esc(g.title)}" loading="lazy">`:'';
  return `<a class="tile" href="#game-${esc(g.id)}"><div class="th" style="background:${grad(g)}">${img}${g.thumb?'':`<em>${esc(g.emoji||'🎮')}</em>`}</div>${isHot(g)?'<span class="badge">🔥 رائج</span>':isNew(g)?'<span class="badge">جديد</span>':''}<div class="nm">${esc(g.title)}<small>${esc(g.cat||'لعبة')} • ${fmt(plays(g))}</small></div></a>`;
 }
-const rowOf=(t,l,href)=>l.length?`<div class="rh"><h2>${t}</h2>${href?`<a href="${href}">عرض الكل ←</a>`:''}</div><div class="row">${l.map(tile).join('')}</div>`:'';
+const rowOf=(t,l,href,fn)=>l.length?`<div class="rh"><h2>${t}</h2>${href?`<a href="${href}">عرض الكل ←</a>`:''}</div><div class="row">${l.map(fn||tile).join('')}</div>`:'';
 
 function nav(cur){
  const it=(h,i,t)=>`<a class="nv ${cur===h?'on':''}" href="#${h}"><span>${i}</span>${t}</a>`;
@@ -857,18 +981,21 @@ function nav(cur){
   it('fav','❤️','المفضلة')+
   it('recent','🕘','لعبت مؤخراً')+
   it('random','🎲','لعبة عشوائية')+
+  it('devs','🧑‍💻','المطورون')+
   (U&&U.role==='dev'?it('mine','🧑‍💻','ألعابي'):it('mine','📤','ألعابي'))+
   (U?it('profile','👤','حسابي'):it('login','🔑','دخول'))+
   '<h4>التصنيفات</h4>'+
   CATS.map(c=>it('cat-'+cid(c),CI[c]||'🎮',c)).join('')+
   (ADMIN?'<h4>الإدارة</h4>'+it('admin','🛡️','لوحة الأدمن'):'')+
   '<h4>الموقع</h4>'+
+  it('docs','📘','دليل المطورين')+
+  it('faq','❓','الأسئلة الشائعة')+
   it('about','ℹ️','من نحن')+
   it('contact','✉️','اتصل بنا');
  side.classList.remove('open');
 }
 
-const foot=()=>`<footer><a href="#about">من نحن</a><a href="#privacy">الخصوصية</a><a href="#terms">الشروط</a><a href="#contact">اتصل</a><p style="margin-top:8px">© ${new Date().getFullYear()} ${SITE.name}</p></footer>`;
+const foot=()=>`<footer class="ft"><div class="ftg"><div class="ftb"><div class="logo" style="display:inline-block">🎮 ${SITE.name}</div><p>منصة ألعاب متصفح مجانية. العب فوراً بدون تحميل، وانشر ألعابك ليراها الجميع.</p></div><div><h5>استكشف</h5><a href="#top">الأكثر لعباً</a><a href="#new">جديد</a><a href="#cats">التصنيفات</a><a href="#random">لعبة عشوائية</a></div><div><h5>للمطورين</h5><a href="#devs">المطورون</a><a href="#docs">دليل النشر</a><a href="#mine">لوحة المطوّر</a></div><div><h5>الموقع</h5><a href="#about">من نحن</a><a href="#faq">الأسئلة الشائعة</a><a href="#privacy">الخصوصية</a><a href="#terms">الشروط</a><a href="#contact">اتصل بنا</a></div></div><p class="cp">© ${new Date().getFullYear()} ${SITE.name} — جميع الحقوق محفوظة</p></footer>`;
 
 function heroHTML(){
  const l=[...GAMES.filter(isHot),...[...GAMES].sort((a,b)=>plays(b)-plays(a))].filter((g,i,a)=>a.indexOf(g)===i).slice(0,4);
@@ -889,18 +1016,41 @@ function startHero(){
 function home(){
  document.title=SITE.name+" - ألعاب مجانية";
  if(!GAMES.length){app.innerHTML=`<div class="empty"><b>🎮</b>لا توجد ألعاب<br><button class="btn" onclick="openUp()">انشر أول لعبة</button></div>`;return}
+ const byP=(a,b)=>plays(b)-plays(a),byD=(a,b)=>new Date(b.date)-new Date(a.date);
+ const tp=GAMES.reduce((a,g)=>a+plays(g),0),devs=devList();
+ const rec=S.recent.map(i=>GAMES.find(g=>g.id===i)).filter(Boolean).slice(0,10);
+ const picks=GAMES.filter(isHot);
  app.innerHTML=`<div class="fade">${CFG.announce?`<div class="ann">📢 ${esc(CFG.announce)}</div>`:''}${heroHTML()}
- <div class="dzb" onclick="openUp()"><span>📤</span><div><b>مطور ألعاب؟ ارفع لعبتك الآن</b><small>index.html + ملفات اللعبة (Unity WebGL مدعوم)</small></div><span class="btn">انشر لعبة</span></div>
- <div class="chips" style="margin-top:12px">${CATS.map(c=>`<a class="chip" href="#cat-${cid(c)}">${CI[c]||'🎮'} ${esc(c)}</a>`).join('')}</div>
- ${rowOf('🔥 الأكثر لعباً',[...GAMES].sort((a,b)=>plays(b)-plays(a)),'#top')}
- ${rowOf('✨ جديد',[...GAMES].sort((a,b)=>new Date(b.date)-new Date(a.date)),'#new')}
+ <div class="stat-strip">
+  <div class="st"><span>🎮</span><b data-count="${GAMES.length}">0</b><small>لعبة</small></div>
+  <div class="st"><span>🕹️</span><b data-count="${tp}">0</b><small>مرة لعب</small></div>
+  <div class="st"><span>🧑‍💻</span><b data-count="${devs.length}">0</b><small>مطوّر</small></div>
+  <div class="st"><span>📂</span><b data-count="${CATS.length}">0</b><small>تصنيف</small></div>
+ </div>
+ ${rec.length?rowOf('▶ أكمل اللعب',rec):''}
+ <div class="rh"><h2>📂 تصفّح التصنيفات</h2><a href="#cats">عرض الكل ←</a></div>
+ <div class="catgrid">${CATS.slice(0,8).map(catCard).join('')}</div>
+ ${rowOf('🏆 الأفضل — ترتيب اللعب',[...GAMES].sort(byP).slice(0,10),'#top',rtile)}
+ ${picks.length?rowOf('⭐ اختيارات المحررين',picks):''}
+ ${rowOf('✨ أضيفت حديثاً',[...GAMES].sort(byD).slice(0,12),'#new')}
+ <div class="rh"><h2>🧑‍💻 أبرز المطورين</h2><a href="#devs">عرض الكل ←</a></div>
+ <div class="devgrid">${devs.slice(0,4).map(devCard).join('')}</div>
+ <div class="cta"><div><h3>هل أنت مطوّر ألعاب؟</h3><p>انشر لعبتك مجاناً واحصل على صفحتك الخاصة وإحصائيات حقيقية. ندعم HTML5 وUnity WebGL وغيرها.</p></div><button class="btn" onclick="openUp()">＋ انشر لعبتك</button><a class="btn" href="#docs" style="background:rgba(255,255,255,.2);color:#fff">📘 دليل النشر</a></div>
  ${CATS.map(c=>rowOf((CI[c]||'🎮')+' '+esc(c),GAMES.filter(g=>g.cat===c),'#cat-'+cid(c))).join('')}
  ${foot()}</div>`;
 }
 
 function list(t,l,msg){
  document.title=t+" - "+SITE.name;
- app.innerHTML=`<div class="fade"><div class="rh"><h2>${t}</h2><span style="color:var(--muted);font-size:.85rem">${l.length} لعبة</span></div>${l.length?`<div class="grid" id="lg">${l.map(tile).join('')}</div>`:`<div class="empty"><b>🫥</b>${esc(msg||'لا توجد ألعاب')}<br><button class="btn" onclick="openUp()">＋ انشر لعبة</button></div>`}${foot()}</div>`;
+ app.innerHTML=`<div class="fade"><div class="rh"><h2>${t}</h2><div class="rtools"><span style="color:var(--muted);font-size:.85rem">${l.length} لعبة</span>${l.length>1?`<select id="lsrt" class="sel"><option value="">الترتيب: الافتراضي</option><option value="plays">الأكثر لعباً</option><option value="new">الأحدث</option><option value="az">أ - ي</option></select>`:''}</div></div>${l.length?`<div class="grid" id="lg">${l.map(tile).join('')}</div>`:`<div class="empty"><b>🫥</b>${esc(msg||'لا توجد ألعاب')}<br><button class="btn" onclick="openUp()">＋ انشر لعبة</button></div>`}${foot()}</div>`;
+ const sel=$('#lsrt');
+ if(sel)sel.onchange=()=>{
+  const a=[...l];
+  if(sel.value==='plays')a.sort((x,y)=>plays(y)-plays(x));
+  else if(sel.value==='new')a.sort((x,y)=>new Date(y.date)-new Date(x.date));
+  else if(sel.value==='az')a.sort((x,y)=>String(x.title).localeCompare(String(y.title),'ar'));
+  $('#lg').innerHTML=a.map(tile).join('');
+ };
 }
 
 /* ============================================================
@@ -908,10 +1058,15 @@ function list(t,l,msg){
    ============================================================ */
 function game(id){
  const g=ALL.find(x=>x.id===id);
- if(!g){home();return}
+ if(!g){notFound('لم نجد هذه اللعبة. ربما حُذفت.');return}
  document.title=g.title+" - "+SITE.name;
  const l=S.likes[id],fv=S.fav.includes(id);
  const sim=GAMES.filter(x=>x.id!==id).sort((a,b)=>(b.cat===g.cat)-(a.cat===g.cat)).slice(0,8);
+ const au=devName(g);
+ const more=GAMES.filter(x=>x.id!==id&&devName(x)===au).slice(0,10);
+ const shotsBox=g.shots&&g.shots.length?`<div class="box"><h3>📸 لقطات الشاشة</h3><div class="shots">${g.shots.map(s=>`<img src="${esc(s)}" alt="">`).join('')}</div></div>`:'';
+ const surl=encodeURIComponent(location.href.split('#')[0]+'#game-'+id),stxt=encodeURIComponent('العب '+g.title+' على '+SITE.name);
+ const shareBox=`<div class="box"><h3>📣 شارك اللعبة</h3><div class="sharerow"><a class="btn g" target="_blank" rel="noopener" href="https://wa.me/?text=${stxt}%20${surl}">واتساب</a><a class="btn g" target="_blank" rel="noopener" href="https://t.me/share/url?url=${surl}&text=${stxt}">تيليجرام</a><a class="btn g" target="_blank" rel="noopener" href="https://twitter.com/intent/tweet?text=${stxt}&url=${surl}">X</a><a class="btn g" target="_blank" rel="noopener" href="https://www.facebook.com/sharer/sharer.php?u=${surl}">فيسبوك</a><button class="btn g" id="cpy">🔗 نسخ الرابط</button><a class="btn g d" href="mailto:${SITE.email}?subject=${encodeURIComponent('بلاغ عن لعبة: '+g.title)}&body=${surl}">🚩 إبلاغ</a></div></div>`;
  app.innerHTML=`<div class="fade"><div class="gp"><div class="sd">${sim.slice(0,4).map(tile).join('')}</div><div class="gm">
  <div class="pcard">
   <div class="pl ${g.ori==='p'?'pt':''}" id="pl">
@@ -921,7 +1076,7 @@ function game(id){
   <div class="pbar">
    <div class="gtitle"><span class="gi">${esc(g.emoji||'🎮')}</span><b>${esc(g.title)}</b></div>
    <div class="pbtns">
-    <button class="pb ${l==1?'on':''}" id="lk" title="إعجاب">👍 <span>${fmt(Math.round((g.seed||0)/40)+(l==1?1:0))}</span></button>
+    <button class="pb ${l==1?'on':''}" id="lk" title="إعجاب">👍 <span>${fmt(likesOf(g))}</span></button>
     <button class="pb ${l==-1?'on':''}" id="dl" title="لم تعجبني">👎</button>
     <button class="pb ${fv?'on':''}" id="fv" title="المفضلة">${fv?'❤️':'🤍'}</button>
     <button class="pb" id="sh" title="مشاركة">🔗</button>
@@ -933,9 +1088,11 @@ function game(id){
   </div>
  </div>
  <div class="box" id="glog" style="display:none;margin-top:14px"></div>
- <div class="box" style="margin-top:14px"><h3>عن ${esc(g.title)}</h3><p>${esc(g.desc||'')}</p>${g.long?`<p class="pre">${esc(g.long)}</p>`:''}<div class="stats"><span>🎮 <b>${fmt(plays(g))}</b></span><span>📂 <b>${esc(g.cat||'')}</b></span><span>👤 <b>${esc(g.author||'')}</b></span></div>
+ <div class="box" style="margin-top:14px"><h3>عن ${esc(g.title)}</h3><p>${esc(g.desc||'')}</p>${g.long?`<p class="pre">${esc(g.long)}</p>`:''}<div class="stats"><span>🎮 <b>${fmt(plays(g))}</b></span><span>📂 <b>${esc(g.cat||'')}</b></span><a href="#dev-${encodeURIComponent(au)}">👤 <b>${esc(au)}</b></a></div>
  ${(g.ctl&&g.ctl.length)||(g.tags&&g.tags.length)?`<div class="chips" style="margin-top:10px">${(g.ctl||[]).map(c=>`<span class="chip">${CTL[c]||c}</span>`).join('')}${(g.tags||[]).map(t=>`<span class="chip">#${esc(t)}</span>`).join('')}</div>`:''}</div>
+${shotsBox}${shareBox}
  <div class="box"><h3>طريقة اللعب</h3><ul>${(g.how||[]).map(h=>`<li>${esc(h)}</li>`).join('')}</ul></div>
+${more.length?rowOf('🧑‍💻 المزيد من '+esc(au),more):''}
  </div><div class="sd">${sim.slice(4,8).map(tile).join('')}</div></div>${foot()}</div>`;
 
  const pl=$('#pl');let started=0;
@@ -964,6 +1121,7 @@ function game(id){
    S.plays[id]=(S.plays[id]||0)+1;
    S.recent=[id,...S.recent.filter(x=>x!==id)].slice(0,20);
    save();
+   bumpPlay(id);
   }
  };
 
@@ -1009,11 +1167,12 @@ function game(id){
   if(fsFloat)fsFloat.style.display=document.fullscreenElement?'none':'block';
  });
 
- const rate=v=>{S.likes[id]=S.likes[id]==v?0:v;save();game(id)};
+ const rate=v=>{const old=S.likes[id]||0;const nv=old==v?0:v;S.likes[id]=nv;save();const d=(nv==1?1:0)-(old==1?1:0);if(d)bumpLike(id,d);game(id)};
  $('#lk').onclick=()=>rate(1);
  $('#dl').onclick=()=>rate(-1);
  $('#fv').onclick=()=>{S.fav=fv?S.fav.filter(x=>x!==id):[...S.fav,id];save();toast(fv?'أُزيلت':'أُضيفت ❤️');game(id)};
  $('#sh').onclick=async()=>{try{if(navigator.share)await navigator.share({title:g.title,url:location.href});else{await navigator.clipboard.writeText(location.href);toast('تم النسخ ✅')}}catch(e){}};
+ const cp=$('#cpy');if(cp)cp.onclick=async()=>{try{await navigator.clipboard.writeText(location.href);toast('تم النسخ ✅')}catch(e){toast('انسخ الرابط من شريط العنوان')}};
  if(canManage(g)){const eg=$('#eg'),dg=$('#dg');if(eg)eg.onclick=()=>openUp(g);if(dg)dg.onclick=()=>delGame(g)}
  document.querySelectorAll('.shots img').forEach(i=>i.onclick=()=>{$('#lb img').src=i.src;$('#lb').style.display='grid'});
  window.scrollTo(0,0);
@@ -1049,7 +1208,7 @@ const _lb=$('#lb');if(_lb)_lb.onclick=()=>_lb.style.display='none';
 let ROUTE_READY=false;
 function route(){
  if(!ROUTE_READY)return;
- const h=decodeURIComponent(location.hash.slice(1));
+ let h;try{h=decodeURIComponent(location.hash.slice(1))}catch(e){h=location.hash.slice(1)}
  nav(h.startsWith('game-')?'':h);
  if(h.startsWith('game-'))game(h.slice(5));
  else if(h==='new')list('✨ جديد',[...GAMES].sort((a,b)=>new Date(b.date)-new Date(a.date)));
@@ -1060,15 +1219,21 @@ function route(){
  else if(h==='profile')profilePage();
  else if(h==='admin')adminPage();
  else if(h==='adminlogin')adminLoginPage();
+ else if(h==='cats')catsPage();
+ else if(h==='devs')devsPage();
+ else if(h.startsWith('dev-'))devPage(h.slice(4));
+ else if(h.startsWith('search-'))searchPage(h.slice(7));
  else if(h==='random'){
   if(GAMES.length){location.replace(location.pathname+location.search+'#game-'+GAMES[Math.floor(Math.random()*GAMES.length)].id);return}
   home();
  }
- else if(h==='mine')list('📤 ألعابي',ALL.filter(g=>g.up&&canManage(g)),'لم ترفع بعد');
+ else if(h==='mine')minePage();
  else if(h.startsWith('cat-')){const c=CATS.find(x=>cid(x)===h.slice(4));if(c)list((CI[c]||'🎮')+' '+esc(c),GAMES.filter(g=>g.cat===c));else home()}
  else if(PAGES[h]){document.title=PAGES[h][0];app.innerHTML=`<div class="fade box"><h2 style="margin-bottom:10px">${PAGES[h][0]}</h2>${PAGES[h][1]}</div>${foot()}`}
+ else if(h)notFound();
  else home();
  startHero();
+ countUp();
  window.scrollTo(0,0);
 }
 
@@ -1093,6 +1258,9 @@ if(q&&sg){
   }
   doSearch();
  };
+ q.onkeydown=e=>{
+  if(e.key==='Enter'){const v=q.value.trim();if(v){SCAT='';SRT='rel';sg.style.display='none';q.blur();go('search-'+v)}}
+ };
  sg.addEventListener('mousedown',e=>e.preventDefault());
  sg.onclick=()=>{sg.style.display='none';q.value=''};
  document.addEventListener('click',e=>{if(!e.target.closest('.sbox'))sg.style.display='none'});
@@ -1101,6 +1269,27 @@ const menuBtn=$('#menu');if(menuBtn)menuBtn.onclick=()=>side.classList.toggle('o
 const thBtn=$('#th');
 if(thBtn)thBtn.onclick=()=>{const r=document.documentElement,n=r.dataset.theme==='light'?'dark':'light';r.dataset.theme=n;try{localStorage.setItem('pvt',n)}catch(e){}};
 try{const t=localStorage.getItem('pvt');if(t)document.documentElement.dataset.theme=t}catch(e){}
+
+/* 🎨 لون الموقع */
+const ACCS=['','blue','green','orange','rose'];
+const ACCN={'':'بنفسجي',blue:'أزرق',green:'أخضر',orange:'برتقالي',rose:'وردي'};
+try{const a=localStorage.getItem('pva');if(a)document.documentElement.dataset.accent=a}catch(e){}
+const accBtn=$('#acc');
+if(accBtn)accBtn.onclick=()=>{
+ const cur=document.documentElement.dataset.accent||'';
+ const n=ACCS[(ACCS.indexOf(cur)+1)%ACCS.length];
+ if(n)document.documentElement.dataset.accent=n;else delete document.documentElement.dataset.accent;
+ try{localStorage.setItem('pva',n)}catch(e){}
+ toast('اللون: '+ACCN[n]);
+};
+/* ⬆️ للأعلى + اختصارات */
+const totop=$('#totop');
+if(totop){totop.onclick=()=>window.scrollTo({top:0,behavior:'smooth'});window.addEventListener('scroll',()=>totop.classList.toggle('s',window.scrollY>600),{passive:true})}
+document.addEventListener('keydown',e=>{
+ const t=e.target,typing=t&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA'||t.tagName==='SELECT'||t.isContentEditable);
+ if(e.key==='/'&&!typing){e.preventDefault();const q0=$('#q');if(q0)q0.focus()}
+ if(e.key==='Escape'){const md=$('#md');if(md&&md.classList.contains('on'))closeUp();const lb=$('#lb');if(lb)lb.style.display='none'}
+});
 
 /* ============================================================
    رفع الملفات
@@ -1119,7 +1308,7 @@ function renderCover(){
 }
 function resetForm(){
  PEND=null;HTML_FILE=null;COVER='';SHOTS=[];EDIT=null;FILEMAP.clear();
- ['ft','fe','fc','fs','fd','fh','fg','fa'].forEach(i=>{const el=$('#'+i);if(el)el.value=''});
+ ['ft','fe','fc','fs','fd','fh','fg','fa','fb','fk'].forEach(i=>{const el=$('#'+i);if(el)el.value=''});
  const fo=$('#fo');if(fo)fo.value='l';
  document.querySelectorAll('.ctl').forEach(c=>c.checked=false);
  ['fi1','fi2','cvf','ssf'].forEach(i=>{const el=$('#'+i);if(el)el.value=''});
@@ -1142,7 +1331,7 @@ function openUp(g){
   $('#ft').value=g.title;$('#fe').value=g.emoji||'';$('#fc').value=g.cat||'';
   $('#fs').value=g.desc||'';$('#fd').value=g.long||'';
   $('#fh').value=(g.how||[]).join('\n');
-  $('#fg').value=(g.tags||[]).join('، ');$('#fa').value=g.author||'';$('#fo').value=g.ori||'l';
+  $('#fg').value=(g.tags||[]).join('، ');$('#fa').value=g.author||'';$('#fo').value=g.ori||'l';$('#fb').value=g.devBio||'';$('#fk').value=g.devLink||'';
   document.querySelectorAll('.ctl').forEach(c=>c.checked=(g.ctl||[]).includes(c.value));
   COVER=g.thumb||'';SHOTS=[...(g.shots||[])];renderCover();renderShots();
   const d1=$('#dzt1'),d2=$('#dzt2');
@@ -1254,7 +1443,7 @@ async function publish(){
    long:$('#fd').value.trim(),how:how.length?how:['اتبع التعليمات داخل اللعبة.'],
    tags:$('#fg').value.split(/[,،]/).map(x=>x.trim()).filter(Boolean).slice(0,8),
    ctl:[...document.querySelectorAll('.ctl:checked')].map(x=>x.value),
-   ori:$('#fo').value,author:$('#fa').value.trim()||(U&&U.studio)||'مطوّر مستقل'
+   ori:$('#fo').value,author:$('#fa').value.trim()||(U&&U.studio)||'مطوّر مستقل',devBio:$('#fb').value.trim().slice(0,160),devLink:cleanLink($('#fk').value)
   };
   const id=EDIT?EDIT.id:(t.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'game')+'-'+Date.now().toString(36);
   const g=EDIT?Object.assign(EDIT,base):{id,...base,date:new Date().toISOString().slice(0,10),seed:0,hot:0,up:1,owner:U?U.id:'admin',status:'live'};
@@ -1410,7 +1599,7 @@ async function delGame(g,stay){
   }catch(e){}
   calcCats();
   toast('تم الحذف 🗑');
-  if(stay)adminPage();else{go('');route()}
+  if(typeof stay==='function')stay();else if(stay)adminPage();else{go('');route()}
  }catch(e){toast('تعذر الحذف: '+((e&&e.message)||e))}
 }
 
@@ -1555,6 +1744,103 @@ function profilePage(){
  ${foot()}</div>`;
  $('#lo').onclick=logout;
  document.querySelectorAll('.avs button').forEach(b=>b.onclick=()=>{updUser({avatar:b.dataset.a});profilePage()});
+}
+
+/* ============================================================
+   ✨ صفحات جديدة: تصنيفات، مطورون، بحث، لوحة المطوّر
+   ============================================================ */
+const rtile=(g,i)=>tile(g).replace(/<\/a>$/,`<span class="rank">${i+1}</span></a>`);
+const catCard=c=>{const n=GAMES.filter(g=>g.cat===c).length;return `<a class="catc" href="#cat-${cid(c)}" style="--h:${hue(c)}"><span class="ce">${CI[c]||'🎮'}</span><b>${esc(c)}</b><small>${n} لعبة</small></a>`};
+function devList(){
+ const m=new Map();
+ GAMES.forEach(g=>{const n=devName(g);if(!m.has(n))m.set(n,[]);m.get(n).push(g)});
+ return [...m.entries()].map(([name,games])=>({name,games,plays:games.reduce((a,g)=>a+plays(g),0)})).sort((a,b)=>b.plays-a.plays);
+}
+const devGrad=n=>`linear-gradient(135deg,hsl(${hue(n)},70%,52%),hsl(${(hue(n)+50)%360},75%,40%))`;
+const devCard=d=>`<a class="devc" href="#dev-${encodeURIComponent(d.name)}"><div class="dav" style="background:${devGrad(d.name)}">${esc((d.games[0]&&d.games[0].emoji)||'🎮')}</div><div class="dinfo"><b>${esc(d.name)}${d.name===SITE.name?' <span class="vf">✓</span>':''}</b><small>${d.games.length} لعبة • ${fmt(d.plays)} تشغيل</small></div></a>`;
+function countUp(){
+ document.querySelectorAll('[data-count]').forEach(el=>{
+  const to=+el.dataset.count||0,t0=performance.now();
+  const step=t=>{const p=Math.min(1,(t-t0)/900);el.textContent=fmt(Math.round(to*p));if(p<1)requestAnimationFrame(step)};
+  requestAnimationFrame(step);
+ });
+}
+function notFound(msg){
+ document.title='غير موجود - '+SITE.name;
+ app.innerHTML=`<div class="fade"><div class="empty"><b>🛰️</b><h2 style="color:var(--text);margin:6px 0">404</h2>${esc(msg||'الصفحة التي تبحث عنها غير موجودة')}<br><a class="btn" href="#">← العودة للرئيسية</a></div>${foot()}</div>`;
+}
+function catsPage(){
+ document.title='التصنيفات - '+SITE.name;
+ app.innerHTML=`<div class="fade"><div class="rh"><h2>📂 التصنيفات</h2><span style="color:var(--muted);font-size:.85rem">${CATS.length} تصنيف</span></div><div class="catgrid">${CATS.map(catCard).join('')}</div>${foot()}</div>`;
+}
+function devsPage(){
+ document.title='المطورون - '+SITE.name;
+ const d=devList();
+ app.innerHTML=`<div class="fade"><div class="rh"><h2>🧑‍💻 المطورون</h2><span style="color:var(--muted);font-size:.85rem">${d.length} مطوّر</span></div><div class="devgrid">${d.map(devCard).join('')}</div>
+ <div class="cta"><div><h3>انضم إلى مجتمع المطورين</h3><p>انشر لعبتك واحصل على صفحة خاصة تعرض ألعابك وإحصائياتك.</p></div><button class="btn" onclick="openUp()">＋ انشر لعبتك</button></div>${foot()}</div>`;
+}
+function devPage(name){
+ const games=GAMES.filter(g=>devName(g)===name);
+ if(!games.length){notFound('لم نجد هذا المطوّر');return}
+ document.title=name+' - '+SITE.name;
+ const total=games.reduce((a,g)=>a+plays(g),0),lk=games.reduce((a,g)=>a+likesOf(g),0);
+ const byD=[...games].sort((a,b)=>new Date(b.date)-new Date(a.date));
+ const bio=(byD.find(g=>g.devBio)||{}).devBio||'';
+ const link=safeLink((byD.find(g=>g.devLink)||{}).devLink);
+ const official=name===SITE.name;
+ app.innerHTML=`<div class="fade"><div class="devhead" style="--h:${hue(name)}"><div class="dav big" style="background:rgba(255,255,255,.16)">${esc((games[0]&&games[0].emoji)||'🎮')}</div>
+ <div><h1>${esc(name)}${official?' <span class="vf">✓</span>':''}</h1><p>${esc(bio||(official?'الحساب الرسمي للمنصة.':'مطوّر ألعاب على '+SITE.name+'.'))}</p>${link?`<a class="btn g" href="${esc(link)}" target="_blank" rel="noopener noreferrer nofollow">🔗 زيارة الموقع</a>`:''}</div></div>
+ <div class="stat-strip"><div class="st"><span>🎮</span><b>${games.length}</b><small>لعبة</small></div><div class="st"><span>🕹️</span><b>${fmt(total)}</b><small>تشغيل</small></div><div class="st"><span>👍</span><b>${fmt(lk)}</b><small>إعجاب</small></div></div>
+ <div class="rh"><h2>🎮 ألعاب ${esc(name)}</h2></div>
+ <div class="grid">${[...games].sort((a,b)=>plays(b)-plays(a)).map(tile).join('')}</div>${foot()}</div>`;
+}
+function minePage(){
+ document.title='لوحة المطوّر - '+SITE.name;
+ const mine=ALL.filter(g=>g.up&&canManage(g));
+ const tp=mine.reduce((a,g)=>a+plays(g),0),tl=mine.reduce((a,g)=>a+likesOf(g),0);
+ const row=g=>`<div class="adr" data-id="${esc(g.id)}"><span class="adi">${esc(g.emoji||'🎮')}</span><div class="adn"><b>${esc(g.title)}</b><small>${fmt(plays(g))} تشغيل • ${fmt(likesOf(g))} 👍 • ${esc(g.cat||'')}${CFG.hidden.includes(g.id)?' • مخفية':''}</small></div><button class="btn g" data-a="view" title="فتح">▶</button><button class="btn g" data-a="edit" title="تعديل">✏️</button><button class="btn g d" data-a="del" title="حذف">🗑</button></div>`;
+ app.innerHTML=`<div class="fade"><div class="rh"><h2>🧑‍💻 لوحة المطوّر</h2><button class="btn" onclick="openUp()">＋ انشر لعبة جديدة</button></div>
+ ${!U&&!ADMIN?`<div class="ann">سجّل دخولك لتظهر ألعابك هنا. <a href="#login" style="color:var(--main)">تسجيل الدخول ←</a></div>`:''}
+ <div class="stat-strip"><div class="st"><span>🎮</span><b>${mine.length}</b><small>ألعابي</small></div><div class="st"><span>🕹️</span><b>${fmt(tp)}</b><small>تشغيل</small></div><div class="st"><span>👍</span><b>${fmt(tl)}</b><small>إعجاب</small></div></div>
+ <section class="box"><h3>ألعابي</h3>${mine.length?`<div class="adl">${mine.map(row).join('')}</div>`:`<div class="empty"><b>📤</b>لم تنشر أي لعبة بعد<br><button class="btn" onclick="openUp()">＋ انشر لعبتك الأولى</button></div>`}</section>
+ <section class="box doc"><h3>💡 نصائح للنجاح</h3><ul><li>استخدم غلافاً جذاباً بنسبة 16:9 وأضف لقطات شاشة.</li><li>اكتب وصفاً قصيراً وواضحاً وحدّد أدوات التحكم.</li><li>راجع <a href="#docs">دليل المطورين</a> لمعرفة المتطلبات.</li></ul></section>${foot()}</div>`;
+ document.querySelectorAll('.adr [data-a]').forEach(b=>b.onclick=()=>{
+  const g=ALL.find(x=>x.id===b.closest('.adr').dataset.id);if(!g)return;
+  const a=b.dataset.a;
+  if(a==='view')go('game-'+g.id);
+  else if(a==='edit')openUp(g);
+  else if(a==='del')delGame(g,minePage);
+ });
+}
+let SRT='rel',SCAT='';
+function searchPage(qs){
+ qs=String(qs||'').trim();
+ document.title='بحث: '+qs+' - '+SITE.name;
+ const run=()=>{
+  const v=qs.toLowerCase();
+  let r=GAMES.filter(g=>(String(g.title||'')+' '+String(g.cat||'')+' '+String(g.desc||'')+' '+((g.tags||[]).join(' '))+' '+devName(g)).toLowerCase().includes(v));
+  if(SCAT)r=r.filter(g=>g.cat===SCAT);
+  if(SRT==='plays')r.sort((a,b)=>plays(b)-plays(a));
+  else if(SRT==='new')r.sort((a,b)=>new Date(b.date)-new Date(a.date));
+  else if(SRT==='az')r.sort((a,b)=>String(a.title).localeCompare(String(b.title),'ar'));
+  return r;
+ };
+ const draw=()=>{
+  const r=run();
+  $('#sres').innerHTML=r.length?`<div class="grid">${r.map(tile).join('')}</div>`:`<div class="empty"><b>🔍</b>لا توجد نتائج لـ «${esc(qs)}»<br><a class="btn" href="#random">🎲 جرّب لعبة عشوائية</a></div>`;
+  $('#scnt').textContent=r.length+' نتيجة';
+ };
+ app.innerHTML=`<div class="fade"><div class="rh"><h2>🔍 نتائج «${esc(qs)}»</h2><span id="scnt" style="color:var(--muted);font-size:.85rem"></span></div>
+ <div class="toolbar"><div class="chips"><button class="chip ${!SCAT?'on':''}" data-c="">الكل</button>${CATS.map(c=>`<button class="chip ${SCAT===c?'on':''}" data-c="${esc(c)}">${CI[c]||'🎮'} ${esc(c)}</button>`).join('')}</div>
+ <select id="ssort" class="sel"><option value="rel" ${SRT==='rel'?'selected':''}>الأكثر صلة</option><option value="plays" ${SRT==='plays'?'selected':''}>الأكثر لعباً</option><option value="new" ${SRT==='new'?'selected':''}>الأحدث</option><option value="az" ${SRT==='az'?'selected':''}>أ - ي</option></select></div>
+ <div id="sres"></div>${foot()}</div>`;
+ document.querySelectorAll('.toolbar .chip').forEach(b=>b.onclick=()=>{
+  SCAT=b.dataset.c;
+  document.querySelectorAll('.toolbar .chip').forEach(x=>x.classList.toggle('on',x===b));
+  draw();
+ });
+ $('#ssort').onchange=e=>{SRT=e.target.value;draw()};
+ draw();
 }
 
 /* ============================================================
