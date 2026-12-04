@@ -3,7 +3,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#7c5cff">
-
+<title>PlayVerse - ألعاب مجانية</title>
 <meta name="description" content="ألعاب متصفح مجانية تعمل على الجوال والكمبيوتر بدون تحميل.">
 
 <style>
