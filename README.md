@@ -1,3 +1,4 @@
+
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
@@ -269,6 +270,47 @@ details p{color:var(--muted);line-height:1.9}
 #totop.s{opacity:1;pointer-events:auto}
 @media(max-width:600px){#acc{display:none}}
 
+/* ===== v4 ===== */
+html body .pcard .pl.rot,html body .pcard .pl.rotp{inset:auto!important;position:fixed!important;top:0!important;left:0!important;right:auto!important;bottom:auto!important;width:100vh!important;width:100dvh!important;height:100vw!important;height:100dvw!important;max-width:none!important;max-height:none!important;min-height:0!important;margin:0!important;border-radius:0!important;transform-origin:top left!important;z-index:9999!important}
+html body .pcard .pl.rot{transform:rotate(90deg) translateY(-100%)!important}
+html body .pcard .pl.rotp{transform:rotate(-90deg) translateX(-100%)!important}
+html body .pcard .pl.rot iframe,html body .pcard .pl.rotp iframe{width:100%!important;height:100%!important}
+.ohint{display:none;color:#fff;background:rgba(0,0,0,.5);padding:6px 14px;border-radius:20px;font-size:.8rem}
+@media(pointer:coarse){.ohint{display:inline-block}}
+.cform{display:grid;gap:8px;margin-bottom:14px}
+.cform input,.cform textarea{width:100%;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--text);font:inherit;outline:0}
+.cform textarea{min-height:70px;resize:vertical}
+.cform input:focus,.cform textarea:focus{border-color:var(--main)}
+.cform .btn{justify-self:start}
+.cm{display:flex;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.cav{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,var(--main),var(--main2));display:grid;place-items:center;color:#fff;font-weight:800;flex:none}
+.cb{flex:1;min-width:0}
+.cb b{margin-inline-end:8px}
+.cb small{color:var(--muted);font-size:.72rem}
+.cb p{color:var(--text)!important;margin-top:2px;word-break:break-word;white-space:pre-line}
+.cdel{float:left;opacity:.7;font-size:1rem}
+.cdel:hover{opacity:1}
+.tblw{overflow-x:auto}
+.tbl{width:100%;border-collapse:collapse;font-size:.85rem}
+.tbl th{color:var(--muted);font-weight:600;text-align:start;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+.tbl td{padding:9px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+.tbl tr:last-child td{border-bottom:0}
+.tbl a{color:var(--main);font-weight:700}
+.achs{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px;margin-top:8px}
+.ach{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;background:var(--bg);border:1px solid var(--line);opacity:.45;filter:grayscale(1)}
+.ach.on{opacity:1;filter:none;border-color:var(--main)}
+.ach span{font-size:1.6rem}
+.ach b{display:block;font-size:.85rem}
+.ach small{color:var(--muted);font-size:.7rem}
+.sk,.sk-hero{border-radius:var(--r);background:linear-gradient(90deg,var(--card) 25%,var(--card2) 50%,var(--card) 75%);background-size:200% 100%;animation:shim 1.2s infinite linear}
+@keyframes shim{to{background-position:-200% 0}}
+.sk-hero{height:240px;margin-bottom:20px}
+.sk-row{display:flex;gap:14px;overflow:hidden}
+.sk{flex:0 0 180px;height:180px}
+#ck{display:none;position:fixed;bottom:14px;left:14px;right:14px;max-width:560px;margin-inline:auto;z-index:70;align-items:center;gap:12px;justify-content:space-between;background:var(--card2);border:1px solid var(--line);padding:12px 16px;border-radius:16px;box-shadow:0 20px 50px rgba(0,0,0,.4);font-size:.85rem}
+#ck a{color:var(--main)}
+.tagcloud{display:flex;gap:8px;flex-wrap:wrap}
+
 /* ===== لوحة الأدمن + لمسات ===== */
 .adl{display:flex;flex-direction:column;gap:8px}
 .adr{display:flex;align-items:center;gap:8px;padding:8px 10px;border:1px solid var(--line);border-radius:12px;background:var(--bg)}
@@ -430,18 +472,24 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const safeLink=u=>/^https?:\/\//i.test(String(u||'').trim())?String(u).trim():'';
 const cleanLink=u=>{u=String(u||'').trim();if(!u)return '';if(!/^https?:\/\//i.test(u))u='https://'+u;return safeLink(u).slice(0,200)};
 const devName=g=>((g.author||'').trim())||'مطوّر مستقل';
+const DESC0=(document.querySelector('meta[name=description]')||{}).content||'';
+const setDesc=t=>{const m=document.querySelector('meta[name=description]');if(m)m.content=String(t||DESC0).slice(0,200)};
+const fmtT=s=>{s=Math.round(+s||0);if(s<=0)return '—';if(s<60)return s+'ث';const m=Math.floor(s/60);if(m<60)return m+'د';const h=Math.floor(m/60);return h+'س '+(m%60)+'د'};
+const ago=d=>{const x=(Date.now()-new Date(d))/1000;if(!(x>=0))return '';if(x<60)return 'الآن';if(x<3600)return 'قبل '+Math.floor(x/60)+' د';if(x<86400)return 'قبل '+Math.floor(x/3600)+' س';return 'قبل '+Math.floor(x/86400)+' يوم'};
 
 /* ============================================================
    الحالة
    ============================================================ */
 let U=null;
-let S={likes:{},fav:[],recent:[],plays:{}};
+let S={likes:{},fav:[],recent:[],plays:{},time:{},follow:[]};
 const skey=()=>'pv'+(U&&U.id?':'+U.id:'');
-function loadS(){S={likes:{},fav:[],recent:[],plays:{}};
+function loadS(){S={likes:{},fav:[],recent:[],plays:{},time:{},follow:[]};
  try{const raw=localStorage.getItem(skey());if(raw)S=Object.assign(S,JSON.parse(raw))}catch(e){}
  if(!Array.isArray(S.fav))S.fav=[];
  if(!Array.isArray(S.recent))S.recent=[];
  if(typeof S.likes!=='object'||!S.likes)S.likes={};
+ if(typeof S.time!=='object'||!S.time)S.time={};
+ if(!Array.isArray(S.follow))S.follow=[];
  if(typeof S.plays!=='object'||!S.plays)S.plays={};
 }
 const save=()=>{try{localStorage.setItem(skey(),JSON.stringify(S))}catch(e){}};
@@ -549,7 +597,8 @@ async function sbRpc(fn,args){
  if(!r.ok){
   let m='';try{m=(await r.json()).message||''}catch(e){}
   if(/bad code/.test(m))throw new Error('رمز الأدمن غير صحيح');
-  if(r.status===404)throw new Error('دوال الأدمن غير موجودة — نفّذ كود SQL الخاص بالأدمن في Supabase');
+  if(r.status===404)throw new Error('هذه الميزة غير مفعّلة بعد — نفّذ كود SQL الجديد في Supabase');
+  if(/bad body|bad name/.test(m))throw new Error('النص قصير أو طويل جداً');
   throw new Error('خطأ '+r.status+' '+m);
  }
  return r.json();
@@ -558,13 +607,51 @@ async function sbLoadStats(){
  const ac=new AbortController();
  const t=setTimeout(()=>ac.abort(),6000);
  try{
-  const r=await fetch(`${SB_URL}/rest/v1/game_stats?select=id,plays,likes`,{headers:sbH,signal:ac.signal});
+  let r=await fetch(`${SB_URL}/rest/v1/game_stats?select=id,plays,likes,play_secs,sessions`,{headers:sbH,signal:ac.signal});
+  if(!r.ok)r=await fetch(`${SB_URL}/rest/v1/game_stats?select=id,plays,likes`,{headers:sbH,signal:ac.signal});
   if(!r.ok)return;
   (await r.json()).forEach(x=>{STATS[x.id]=x});
   STATS_OK=true;
  }catch(e){}
  finally{clearTimeout(t)}
 }
+const secsOf=g=>STATS_OK&&STATS[g.id]?(+STATS[g.id].play_secs||0):0;
+const sessOf=g=>STATS_OK&&STATS[g.id]?(+STATS[g.id].sessions||0):0;
+const avgOf=g=>{const n=sessOf(g);return n?Math.round(secsOf(g)/n):0};
+function sbBeacon(fn,args){
+ try{fetch(`${SB_URL}/rest/v1/rpc/${fn}`,{method:'POST',keepalive:true,headers:{...sbH,'Content-Type':'application/json'},body:JSON.stringify(args)}).catch(()=>{})}catch(e){}
+}
+/* ⏱ تتبّع وقت اللعب (يعدّ فقط والصفحة ظاهرة واللعبة شغّالة) */
+let GT=null,WL=null;
+async function wakeOn(){try{if(navigator.wakeLock)WL=await navigator.wakeLock.request('screen')}catch(e){}}
+function wakeOff(){try{if(WL)WL.release()}catch(e){}WL=null}
+function flushTime(){
+ if(!GT||GT.acc<=0)return;
+ const secs=GT.acc;GT.acc=0;
+ if(STATS_OK){const st=STATS[GT.id]=STATS[GT.id]||{id:GT.id,plays:0,likes:0};st.play_secs=(+st.play_secs||0)+secs}
+ sbBeacon('bump_time',{gid:GT.id,secs,new_sess:false});
+ save();
+}
+function stopTimer(){
+ if(!GT)return;
+ clearInterval(GT.iv);
+ flushTime();
+ GT=null;wakeOff();
+}
+function startTimer(id){
+ stopTimer();
+ GT={id,acc:0,iv:setInterval(()=>{
+  if(document.visibilityState!=='visible'||!GT)return;
+  GT.acc+=5;
+  S.time[id]=(+S.time[id]||0)+5;
+  if(GT.acc>=30)flushTime();
+ },5000)};
+ if(STATS_OK){const st=STATS[id]=STATS[id]||{id,plays:0,likes:0};st.sessions=(+st.sessions||0)+1}
+ sbBeacon('bump_time',{gid:id,secs:0,new_sess:true});
+ wakeOn();
+}
+addEventListener('pagehide',()=>stopTimer());
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')flushTime()});
 function bumpPlay(id){
  try{if(sessionStorage.getItem('pvp:'+id))return;sessionStorage.setItem('pvp:'+id,'1')}catch(e){}
  if(!STATS_OK)return;
@@ -1009,6 +1096,12 @@ function startHero(){
  let k=0;
  const show=n=>{k=n;s.forEach((e,i)=>e.classList.toggle('on',i===n));d.forEach((e,i)=>e.classList.toggle('on',i===n))};
  d.forEach((e,i)=>e.onclick=()=>show(i));
+ const hero=document.querySelector('.hero.car');
+ if(hero){
+  let x0=null;
+  hero.addEventListener('touchstart',e=>{x0=e.touches[0].clientX},{passive:true});
+  hero.addEventListener('touchend',e=>{if(x0==null)return;const dx=e.changedTouches[0].clientX-x0;x0=null;if(Math.abs(dx)>50)show((k+(dx<0?1:-1)+s.length)%s.length)});
+ }
  HT=setInterval(()=>show((k+1)%s.length),5500);
 }
 
@@ -1019,22 +1112,24 @@ function home(){
  const tp=GAMES.reduce((a,g)=>a+plays(g),0),devs=devList();
  const rec=S.recent.map(i=>GAMES.find(g=>g.id===i)).filter(Boolean).slice(0,10);
  const picks=GAMES.filter(isHot);
+ const fol=GAMES.filter(g=>S.follow.includes(devName(g))).sort(byD).slice(0,10);
  app.innerHTML=`<div class="fade">${CFG.announce?`<div class="ann">📢 ${esc(CFG.announce)}</div>`:''}${heroHTML()}
+ ${rowOf('✨ أضيفت حديثاً',[...GAMES].sort(byD).slice(0,12),'#new')}
+ ${rowOf('🏆 الأفضل — ترتيب اللعب',[...GAMES].sort(byP).slice(0,10),'#top',rtile)}
+ ${fol.length?rowOf('⭐ جديد من مطورين تتابعهم',fol):''}
+ ${rec.length?rowOf('▶ أكمل اللعب',rec):''}
+ ${picks.length?rowOf('🔥 اختيارات المحررين',picks):''}
  <div class="stat-strip">
   <div class="st"><span>🎮</span><b data-count="${GAMES.length}">0</b><small>لعبة</small></div>
   <div class="st"><span>🕹️</span><b data-count="${tp}">0</b><small>مرة لعب</small></div>
   <div class="st"><span>🧑‍💻</span><b data-count="${devs.length}">0</b><small>مطوّر</small></div>
   <div class="st"><span>📂</span><b data-count="${CATS.length}">0</b><small>تصنيف</small></div>
  </div>
- ${rec.length?rowOf('▶ أكمل اللعب',rec):''}
  <div class="rh"><h2>📂 تصفّح التصنيفات</h2><a href="#cats">عرض الكل ←</a></div>
  <div class="catgrid">${CATS.slice(0,8).map(catCard).join('')}</div>
- ${rowOf('🏆 الأفضل — ترتيب اللعب',[...GAMES].sort(byP).slice(0,10),'#top',rtile)}
- ${picks.length?rowOf('⭐ اختيارات المحررين',picks):''}
- ${rowOf('✨ أضيفت حديثاً',[...GAMES].sort(byD).slice(0,12),'#new')}
  <div class="rh"><h2>🧑‍💻 أبرز المطورين</h2><a href="#devs">عرض الكل ←</a></div>
  <div class="devgrid">${devs.slice(0,4).map(devCard).join('')}</div>
- <div class="cta"><div><h3>هل أنت مطوّر ألعاب؟</h3><p>انشر لعبتك مجاناً واحصل على صفحتك الخاصة وإحصائيات حقيقية. ندعم HTML5 وUnity WebGL وغيرها.</p></div><button class="btn" onclick="openUp()">＋ انشر لعبتك</button><a class="btn" href="#docs" style="background:rgba(255,255,255,.2);color:#fff">📘 دليل النشر</a></div>
+ <div class="cta"><div><h3>هل أنت مطوّر ألعاب؟</h3><p>انشر لعبتك مجاناً واحصل على صفحتك الخاصة وإحصائيات حقيقية تشمل وقت اللعب. ندعم HTML5 وUnity WebGL وغيرها.</p></div><button class="btn" onclick="openUp()">＋ انشر لعبتك</button><a class="btn" href="#docs" style="background:rgba(255,255,255,.2);color:#fff">📘 دليل النشر</a></div>
  ${CATS.map(c=>rowOf((CI[c]||'🎮')+' '+esc(c),GAMES.filter(g=>g.cat===c),'#cat-'+cid(c))).join('')}
  ${foot()}</div>`;
 }
@@ -1055,22 +1150,48 @@ function list(t,l,msg){
 /* ============================================================
    ⭐ صفحة اللعبة — شاشة مكبّرة + قوائم جانبية + شريط بستايل CrazyGames
    ============================================================ */
+let LASTC=0;
+function openReport(g){
+ const old=$('#rpm');if(old)old.remove();
+ const m=document.createElement('div');
+ m.id='rpm';m.className='md on';
+ m.innerHTML=`<div class="mb" style="max-width:460px"><button class="x" id="rpx" aria-label="إغلاق">✕</button><h2>🚩 إبلاغ عن «${esc(g.title)}»</h2><p class="sub">ساعدنا في إبقاء المنصة آمنة ومناسبة للجميع.</p><label class="fl">السبب</label><select id="rpr"><option>محتوى غير لائق</option><option>انتهاك حقوق الملكية</option><option>اللعبة لا تعمل</option><option>محتوى مخادع أو ضار</option><option>سبب آخر</option></select><label class="fl">تفاصيل (اختياري)</label><textarea id="rpd" maxlength="300"></textarea><button class="btn" id="rps" style="width:100%;margin-top:14px">إرسال البلاغ</button></div>`;
+ document.body.appendChild(m);
+ const close=()=>m.remove();
+ m.onclick=e=>{if(e.target===m)close()};
+ $('#rpx').onclick=close;
+ $('#rps').onclick=async()=>{
+  try{if(sessionStorage.getItem('pvr:'+g.id)){toast('سبق أن أبلغت عن هذه اللعبة');close();return}}catch(e){}
+  const b=$('#rps');b.disabled=true;
+  try{
+   await sbRpc('add_report',{p_gid:g.id,p_reason:$('#rpr').value,p_details:$('#rpd').value.trim().slice(0,300)});
+   try{sessionStorage.setItem('pvr:'+g.id,'1')}catch(e){}
+   toast('شكراً! وصل بلاغك إلى الإدارة ✅');close();
+  }catch(e){toast('تعذر إرسال البلاغ: '+((e&&e.message)||e));b.disabled=false}
+ };
+}
+
 function game(id){
  const g=ALL.find(x=>x.id===id);
  if(!g){notFound('لم نجد هذه اللعبة. ربما حُذفت.');return}
  document.title=g.title+" - "+SITE.name;
+ setDesc((g.desc||'')+' — العب '+g.title+' مجاناً على '+SITE.name);
  const l=S.likes[id],fv=S.fav.includes(id);
  const sim=GAMES.filter(x=>x.id!==id).sort((a,b)=>(b.cat===g.cat)-(a.cat===g.cat)).slice(0,8);
  const au=devName(g);
  const more=GAMES.filter(x=>x.id!==id&&devName(x)===au).slice(0,10);
+ const needOri=g.ori==='p'?'portrait':'landscape';
+ let cn='';try{cn=localStorage.getItem('pv_cname')||''}catch(e){}
+ if(!cn&&U)cn=U.name;
  const shotsBox=g.shots&&g.shots.length?`<div class="box"><h3>📸 لقطات الشاشة</h3><div class="shots">${g.shots.map(s=>`<img src="${esc(s)}" alt="">`).join('')}</div></div>`:'';
  const surl=encodeURIComponent(location.href.split('#')[0]+'#game-'+id),stxt=encodeURIComponent('العب '+g.title+' على '+SITE.name);
- const shareBox=`<div class="box"><h3>📣 شارك اللعبة</h3><div class="sharerow"><a class="btn g" target="_blank" rel="noopener" href="https://wa.me/?text=${stxt}%20${surl}">واتساب</a><a class="btn g" target="_blank" rel="noopener" href="https://t.me/share/url?url=${surl}&text=${stxt}">تيليجرام</a><a class="btn g" target="_blank" rel="noopener" href="https://twitter.com/intent/tweet?text=${stxt}&url=${surl}">X</a><a class="btn g" target="_blank" rel="noopener" href="https://www.facebook.com/sharer/sharer.php?u=${surl}">فيسبوك</a><button class="btn g" id="cpy">🔗 نسخ الرابط</button><a class="btn g d" href="mailto:${SITE.email}?subject=${encodeURIComponent('بلاغ عن لعبة: '+g.title)}&body=${surl}">🚩 إبلاغ</a></div></div>`;
+ const shareBox=`<div class="box"><h3>📣 شارك اللعبة</h3><div class="sharerow"><a class="btn g" target="_blank" rel="noopener" href="https://wa.me/?text=${stxt}%20${surl}">واتساب</a><a class="btn g" target="_blank" rel="noopener" href="https://t.me/share/url?url=${surl}&text=${stxt}">تيليجرام</a><a class="btn g" target="_blank" rel="noopener" href="https://twitter.com/intent/tweet?text=${stxt}&url=${surl}">X</a><a class="btn g" target="_blank" rel="noopener" href="https://www.facebook.com/sharer/sharer.php?u=${surl}">فيسبوك</a><button class="btn g" id="cpy">🔗 نسخ الرابط</button><button class="btn g d" id="rpt">🚩 إبلاغ</button></div></div>`;
+ const cbox=`<div class="box" id="cbox"><h3>💬 التعليقات <small id="ccnt" style="color:var(--muted)"></small></h3><div class="cform"><input type="text" id="cname" maxlength="24" placeholder="اسمك" value="${esc(cn)}"><textarea id="ctext" maxlength="400" placeholder="اكتب تعليقك على اللعبة..."></textarea><button class="btn" id="csend">إرسال</button></div><div id="clist"><p class="empty" style="padding:14px">جارٍ التحميل...</p></div></div>`;
  app.innerHTML=`<div class="fade"><div class="gp"><div class="sd">${sim.slice(0,4).map(tile).join('')}</div><div class="gm">
  <div class="pcard">
   <div class="pl ${g.ori==='p'?'pt':''}" id="pl">
    <button id="fsFloat" title="ملء الشاشة" style="position:absolute;top:10px;left:10px;z-index:6;width:38px;height:38px;border-radius:10px;background:rgba(0,0,0,.6);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.2);color:#fff;font-size:1.1rem;cursor:pointer;display:none">⛶</button>
-   <div class="cover" id="cv" style="background:${g.thumb?`linear-gradient(rgba(0,0,0,.4),rgba(0,0,0,.7)),${bgOf(g)}`:grad(g)}">${g.thumb?'':`<div class="ic">${esc(g.emoji||'🎮')}</div>`}<h2>${esc(g.title)}</h2><button class="btn" id="go">▶ ابدأ اللعب</button></div>
+   <div class="cover" id="cv" style="background:${g.thumb?`linear-gradient(rgba(0,0,0,.4),rgba(0,0,0,.7)),${bgOf(g)}`:grad(g)}">${g.thumb?'':`<div class="ic">${esc(g.emoji||'🎮')}</div>`}<h2>${esc(g.title)}</h2><span class="ohint">📱 تعمل هذه اللعبة بالوضع ${g.ori==='p'?'العمودي':'الأفقي'} — سيتحول هاتفك تلقائياً</span><button class="btn" id="go">▶ ابدأ اللعب</button></div>
   </div>
   <div class="pbar">
    <div class="gtitle"><span class="gi">${esc(g.emoji||'🎮')}</span><b>${esc(g.title)}</b></div>
@@ -1087,15 +1208,55 @@ function game(id){
   </div>
  </div>
  <div class="box" id="glog" style="display:none;margin-top:14px"></div>
- <div class="box" style="margin-top:14px"><h3>عن ${esc(g.title)}</h3><p>${esc(g.desc||'')}</p>${g.long?`<p class="pre">${esc(g.long)}</p>`:''}<div class="stats"><span>🎮 <b>${fmt(plays(g))}</b></span><span>📂 <b>${esc(g.cat||'')}</b></span><a href="#dev-${encodeURIComponent(au)}">👤 <b>${esc(au)}</b></a></div>
- ${(g.ctl&&g.ctl.length)||(g.tags&&g.tags.length)?`<div class="chips" style="margin-top:10px">${(g.ctl||[]).map(c=>`<span class="chip">${CTL[c]||c}</span>`).join('')}${(g.tags||[]).map(t=>`<span class="chip">#${esc(t)}</span>`).join('')}</div>`:''}</div>
+ <div class="box" style="margin-top:14px"><h3>عن ${esc(g.title)}</h3><p>${esc(g.desc||'')}</p>${g.long?`<p class="pre">${esc(g.long)}</p>`:''}<div class="stats"><span>🎮 <b>${fmt(plays(g))}</b></span><span>⏱ <b>${fmtT(avgOf(g))}</b> متوسط الجلسة</span><span>📂 <b>${esc(g.cat||'')}</b></span><a href="#dev-${encodeURIComponent(au)}">👤 <b>${esc(au)}</b></a></div>
+ ${(g.ctl&&g.ctl.length)||(g.tags&&g.tags.length)?`<div class="chips" style="margin-top:10px">${(g.ctl||[]).map(c=>`<span class="chip">${CTL[c]||c}</span>`).join('')}${(g.tags||[]).map(t=>`<a class="chip" href="#tag-${encodeURIComponent(t)}">#${esc(t)}</a>`).join('')}</div>`:''}</div>
 ${shotsBox}${shareBox}
  <div class="box"><h3>طريقة اللعب</h3><ul>${(g.how||[]).map(h=>`<li>${esc(h)}</li>`).join('')}</ul></div>
+${cbox}
 ${more.length?rowOf('🧑‍💻 المزيد من '+esc(au),more):''}
  </div><div class="sd">${sim.slice(4,8).map(tile).join('')}</div></div>${foot()}</div>`;
 
  const pl=$('#pl');let started=0;
+
+ /* 📱 الوضع المطلوب: عمودي/أفقي حسب اختيار المطوّر */
+ const isMob=()=>{try{return matchMedia('(pointer:coarse)').matches&&Math.min(screen.width,screen.height)<900}catch(e){return false}};
+ const inFS=()=>document.fullscreenElement===pl||document.webkitFullscreenElement===pl||pl.classList.contains('fs-fallback');
+ const applyRot=async()=>{
+  pl.classList.remove('rot','rotp');
+  if(!inFS()||!isMob())return;
+  const cur=innerHeight>innerWidth?'portrait':'landscape';
+  if(cur===needOri)return;
+  /* المتصفح يتجاهل التدوير على عنصر ملء الشاشة الحقيقي، فننتقل لوضع التغطية */
+  if(document.fullscreenElement===pl||document.webkitFullscreenElement===pl){
+   try{if(document.exitFullscreen)await document.exitFullscreen();else if(document.webkitExitFullscreen)document.webkitExitFullscreen()}catch(e){}
+   pl.classList.add('fs-fallback');
+  }
+  pl.classList.add(needOri==='landscape'?'rot':'rotp');
+ };
+ const enterFS=async()=>{
+  if(inFS())return;
+  try{
+   if(pl.requestFullscreen)await pl.requestFullscreen();
+   else if(pl.webkitRequestFullscreen)pl.webkitRequestFullscreen();
+   else throw new Error('nofs');
+  }catch(e){pl.classList.add('fs-fallback')}
+  if(isMob()){try{if(screen.orientation&&screen.orientation.lock)await screen.orientation.lock(needOri)}catch(e){}}
+  setTimeout(applyRot,350);
+ };
+ const exitFS=async()=>{
+  try{
+   if(document.fullscreenElement||document.webkitFullscreenElement){
+    if(document.exitFullscreen)await document.exitFullscreen();
+    else if(document.webkitExitFullscreen)document.webkitExitFullscreen();
+   }
+  }catch(e){}
+  pl.classList.remove('fs-fallback');
+  try{if(screen.orientation&&screen.orientation.unlock)screen.orientation.unlock()}catch(e){}
+  applyRot();
+ };
+
  const start=async()=>{
+  if(isMob()&&!inFS())enterFS();
   if(g.up){
    const gb=$('#go');
    if(gb){gb.disabled=true;gb.textContent='⏳ جارٍ التحميل...'}
@@ -1110,11 +1271,12 @@ ${more.length?rowOf('🧑‍💻 المزيد من '+esc(au),more):''}
   pl.querySelector('iframe')?.remove();
   GLOG.length=0;GFRAME=f;
   pl.prepend(f);
+  f.addEventListener('load',()=>{try{f.contentWindow.focus()}catch(e){}});
   if(g.up)launch(g,f);
   else if(g.demo&&DEMOS[g.demo])f.srcdoc=DEMOS[g.demo];
   else f.srcdoc='<div style="color:#fff;padding:20px;font-family:sans-serif">⚠️ لا توجد لعبة</div>';
   const cv=$('#cv');if(cv)cv.style.cssText+=';opacity:0;pointer-events:none';
-  const fsFloat=$('#fsFloat');if(fsFloat)fsFloat.style.display='block';
+  const fsFloat=$('#fsFloat');if(fsFloat)fsFloat.style.display=document.fullscreenElement?'none':'block';
   if(!started){
    started=1;
    S.plays[id]=(S.plays[id]||0)+1;
@@ -1122,31 +1284,15 @@ ${more.length?rowOf('🧑‍💻 المزيد من '+esc(au),more):''}
    save();
    bumpPlay(id);
   }
+  startTimer(id);
  };
 
- // ⭐ ملء الشاشة الحقيقي + fallback iOS
  const toggleFS=async()=>{
+  const was=started;
   if(!started)await start();
   await sleep(100);
-  const el=pl;
-  try{
-   if(document.fullscreenElement||document.webkitFullscreenElement){
-    if(document.exitFullscreen)await document.exitFullscreen();
-    else if(document.webkitExitFullscreen)document.webkitExitFullscreen();
-    return;
-   }
-   if(el.requestFullscreen)await el.requestFullscreen();
-   else if(el.webkitRequestFullscreen)el.webkitRequestFullscreen();
-   else if(el.msRequestFullscreen)el.msRequestFullscreen();
-   else throw new Error('not supported');
-  }catch(e){
-   if(/iPhone|iPad|iPod/.test(navigator.userAgent)){
-    el.classList.toggle('fs-fallback');
-    toast(el.classList.contains('fs-fallback')?'ملء الشاشة (iOS)':'خرجت');
-   }else{
-    toast('تعذر الملء: '+e.message);
-   }
-  }
+  if(inFS()){if(was)await exitFS()}
+  else await enterFS();
  };
 
  $('#go').onclick=start;
@@ -1161,19 +1307,76 @@ ${more.length?rowOf('🧑‍💻 المزيد من '+esc(au),more):''}
   toast(on?'الوضع الواسع ✅':'عادت القوائم الجانبية');
  };
 
- document.addEventListener('fullscreenchange',()=>{
-  const fsFloat=$('#fsFloat');
-  if(fsFloat)fsFloat.style.display=document.fullscreenElement?'none':'block';
- });
+ document.onfullscreenchange=()=>{
+  const ff=$('#fsFloat');const real=!!document.fullscreenElement;
+  if(ff)ff.style.display=(started&&!real)?'block':'none';
+  if(!real){try{if(screen.orientation&&screen.orientation.unlock)screen.orientation.unlock()}catch(e){}}
+  setTimeout(applyRot,250);
+ };
+ window.onresize=()=>applyRot();
 
- const rate=v=>{const old=S.likes[id]||0;const nv=old==v?0:v;S.likes[id]=nv;save();const d=(nv==1?1:0)-(old==1?1:0);if(d)bumpLike(id,d);game(id)};
+ /* 👍 👎 ❤️ تتحدث في مكانها بدون إعادة تحميل اللعبة */
+ const paint=()=>{
+  const lv=S.likes[id]||0,isF=S.fav.includes(id);
+  const lk=$('#lk'),dl=$('#dl'),fb=$('#fv');
+  if(!lk||!dl||!fb)return;
+  lk.classList.toggle('on',lv==1);
+  dl.classList.toggle('on',lv==-1);
+  fb.classList.toggle('on',isF);
+  const sp=lk.querySelector('span');if(sp)sp.textContent=fmt(likesOf(g));
+  fb.textContent=isF?'❤️':'🤍';
+ };
+ const rate=v=>{
+  const old=S.likes[id]||0;const nv=old==v?0:v;
+  S.likes[id]=nv;save();
+  const d=(nv==1?1:0)-(old==1?1:0);
+  if(d)bumpLike(id,d);
+  paint();
+ };
  $('#lk').onclick=()=>rate(1);
  $('#dl').onclick=()=>rate(-1);
- $('#fv').onclick=()=>{S.fav=fv?S.fav.filter(x=>x!==id):[...S.fav,id];save();toast(fv?'أُزيلت':'أُضيفت ❤️');game(id)};
+ $('#fv').onclick=()=>{
+  const isF=S.fav.includes(id);
+  S.fav=isF?S.fav.filter(x=>x!==id):[...S.fav,id];save();
+  toast(isF?'أُزيلت من المفضلة':'أُضيفت للمفضلة ❤️');
+  paint();
+ };
  $('#sh').onclick=async()=>{try{if(navigator.share)await navigator.share({title:g.title,url:location.href});else{await navigator.clipboard.writeText(location.href);toast('تم النسخ ✅')}}catch(e){}};
  const cp=$('#cpy');if(cp)cp.onclick=async()=>{try{await navigator.clipboard.writeText(location.href);toast('تم النسخ ✅')}catch(e){toast('انسخ الرابط من شريط العنوان')}};
+ const rpt=$('#rpt');if(rpt)rpt.onclick=()=>openReport(g);
  if(canManage(g)){const eg=$('#eg'),dg=$('#dg');if(eg)eg.onclick=()=>openUp(g);if(dg)dg.onclick=()=>delGame(g)}
  document.querySelectorAll('.shots img').forEach(i=>i.onclick=()=>{$('#lb img').src=i.src;$('#lb').style.display='grid'});
+
+ /* 💬 التعليقات */
+ const loadComments=async()=>{
+  const box=$('#clist');if(!box)return;
+  try{
+   const r=await fetch(`${SB_URL}/rest/v1/comments?gid=eq.${encodeURIComponent(id)}&select=id,name,body,created&order=created.desc&limit=40`,{headers:sbH});
+   if(!r.ok)throw new Error('x');
+   const rows=await r.json();
+   const cc=$('#ccnt');if(cc)cc.textContent=rows.length?'('+rows.length+')':'';
+   box.innerHTML=rows.length?rows.map(c=>`<div class="cm"><div class="cav">${esc(String(c.name||'?').slice(0,1))}</div><div class="cb">${ADMIN?`<button class="cdel" data-id="${esc(c.id)}" title="حذف التعليق">🗑</button>`:''}<b>${esc(c.name)}</b><small>${ago(c.created)}</small><p>${esc(c.body)}</p></div></div>`).join(''):'<p class="empty" style="padding:14px">كن أول من يعلّق 👋</p>';
+   box.querySelectorAll('.cdel').forEach(b=>b.onclick=async()=>{
+    if(!confirm('حذف هذا التعليق؟'))return;
+    try{await sbRpc('admin_delete_comment',{cid:+b.dataset.id,code:ADMIN});loadComments()}catch(e){toast((e&&e.message)||'فشل الحذف')}
+   });
+  }catch(e){const cb=$('#cbox');if(cb)cb.style.display='none'}
+ };
+ $('#csend').onclick=async()=>{
+  const name=($('#cname').value||'').trim()||'زائر',text=($('#ctext').value||'').trim();
+  if(text.length<2)return toast('اكتب تعليقاً أطول');
+  if(Date.now()-LASTC<15000)return toast('انتظر قليلاً قبل تعليق جديد');
+  const b=$('#csend');b.disabled=true;
+  try{
+   await sbRpc('add_comment',{p_gid:id,p_name:name,p_body:text});
+   LASTC=Date.now();
+   try{localStorage.setItem('pv_cname',name)}catch(e){}
+   $('#ctext').value='';toast('تم نشر تعليقك ✅');
+   loadComments();
+  }catch(e){toast('تعذر الإرسال: '+((e&&e.message)||e))}
+  b.disabled=false;
+ };
+ loadComments();
  window.scrollTo(0,0);
 }
 const GLOG=[];let GFRAME=null;
@@ -1207,6 +1410,7 @@ const _lb=$('#lb');if(_lb)_lb.onclick=()=>_lb.style.display='none';
 let ROUTE_READY=false;
 function route(){
  if(!ROUTE_READY)return;
+ stopTimer();setDesc(DESC0);
  let h;try{h=decodeURIComponent(location.hash.slice(1))}catch(e){h=location.hash.slice(1)}
  nav(h.startsWith('game-')?'':h);
  if(h.startsWith('game-'))game(h.slice(5));
@@ -1222,6 +1426,7 @@ function route(){
  else if(h==='devs')devsPage();
  else if(h.startsWith('dev-'))devPage(h.slice(4));
  else if(h.startsWith('search-'))searchPage(h.slice(7));
+ else if(h.startsWith('tag-'))tagPage(h.slice(4));
  else if(h==='random'){
   if(GAMES.length){location.replace(location.pathname+location.search+'#game-'+GAMES[Math.floor(Math.random()*GAMES.length)].id);return}
   home();
@@ -1287,7 +1492,7 @@ if(totop){totop.onclick=()=>window.scrollTo({top:0,behavior:'smooth'});window.ad
 document.addEventListener('keydown',e=>{
  const t=e.target,typing=t&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA'||t.tagName==='SELECT'||t.isContentEditable);
  if(e.key==='/'&&!typing){e.preventDefault();const q0=$('#q');if(q0)q0.focus()}
- if(e.key==='Escape'){const md=$('#md');if(md&&md.classList.contains('on'))closeUp();const lb=$('#lb');if(lb)lb.style.display='none'}
+ if(e.key==='Escape'){const md=$('#md');if(md&&md.classList.contains('on'))closeUp();const lb=$('#lb');if(lb)lb.style.display='none';const rp=$('#rpm');if(rp)rp.remove()}
 });
 
 /* ============================================================
@@ -1622,27 +1827,48 @@ function adminLoginPage(){
  inp.focus();
 }
 
+async function loadReports(){
+ const box=$('#rplist');if(!box)return;
+ try{
+  const rows=await sbRpc('admin_list_reports',{code:ADMIN});
+  box.innerHTML=rows.length?rows.map(r=>{
+   const g=ALL.find(x=>x.id===r.gid);
+   return `<div class="adr" data-id="${esc(r.id)}" data-g="${esc(r.gid)}"><span class="adi">🚩</span><div class="adn"><b>${esc(g?g.title:r.gid)}</b><small>${esc(r.reason)}${r.details?' — '+esc(r.details):''} • ${ago(r.created)}</small></div>${g?'<button class="btn g" data-a="open" title="فتح اللعبة">▶</button><button class="btn g d" data-a="rdel" title="حذف اللعبة">🗑</button>':''}<button class="btn g" data-a="clear" title="تجاهل البلاغ">✔</button></div>`;
+  }).join(''):'<p class="empty" style="padding:14px">لا توجد بلاغات 🎉</p>';
+  box.querySelectorAll('[data-a]').forEach(b=>b.onclick=async()=>{
+   const row=b.closest('.adr'),a=b.dataset.a,g=ALL.find(x=>x.id===row.dataset.g);
+   try{
+    if(a==='open'&&g)go('game-'+g.id);
+    else if(a==='rdel'&&g)await delGame(g,true);
+    else if(a==='clear'){await sbRpc('admin_clear_report',{rid:+row.dataset.id,code:ADMIN});loadReports()}
+   }catch(e){toast((e&&e.message)||'فشل')}
+  });
+ }catch(e){box.innerHTML=`<p class="empty" style="padding:14px">${esc((e&&e.message)||'تعذر تحميل البلاغات')}</p>`}
+}
 function adminPage(){
  if(!ADMIN){toast('سجّل دخول الأدمن أولاً');go('adminlogin');return}
  document.title='لوحة الأدمن - '+SITE.name;
+ const tp=ALL.reduce((a,g)=>a+plays(g),0),ts=ALL.reduce((a,g)=>a+secsOf(g),0);
  const row=g=>{
   const hot=isHot(g),hid=CFG.hidden.includes(g.id);
-  return `<div class="adr" data-id="${esc(g.id)}"><span class="adi">${esc(g.emoji||'🎮')}</span><div class="adn"><b>${esc(g.title)}</b><small>${esc(g.cat||'')} • ${g.up?'☁️ مرفوعة':'مدمجة'}${hid?' • مخفية':''}</small></div>
+  return `<div class="adr" data-id="${esc(g.id)}"><span class="adi">${esc(g.emoji||'🎮')}</span><div class="adn"><b>${esc(g.title)}</b><small>${esc(g.cat||'')} • ${g.up?'☁️ مرفوعة':'مدمجة'} • ${fmt(plays(g))} تشغيل • ⏱ ${fmtT(secsOf(g))}${hid?' • مخفية':''}</small></div>
   <button class="btn g ${hot?'on':''}" data-a="hot" title="رائج">🔥</button>
   <button class="btn g ${hid?'on':''}" data-a="hide" title="${hid?'إظهار':'إخفاء'}">${hid?'🙈':'👁'}</button>
   ${g.up?'<button class="btn g" data-a="edit" title="تعديل">✏️</button><button class="btn g d" data-a="del" title="حذف">🗑</button>':''}</div>`;
  };
  app.innerHTML=`<div class="fade"><div class="rh"><h2>🛡️ لوحة الأدمن</h2><button class="btn g d" id="adOut">⎋ خروج الأدمن</button></div>
+ <div class="stat-strip"><div class="st"><span>🎮</span><b>${ALL.length}</b><small>لعبة</small></div><div class="st"><span>🕹️</span><b>${fmt(tp)}</b><small>تشغيل</small></div><div class="st"><span>⏱</span><b>${fmtT(ts)}</b><small>وقت اللعب</small></div><div class="st"><span>🧑‍💻</span><b>${devList().length}</b><small>مطوّر</small></div></div>
+ <section class="box"><h3>🚩 البلاغات</h3><div class="adl" id="rplist"><p class="empty" style="padding:14px">جارٍ التحميل...</p></div></section>
  <section class="box"><h3>📢 إعلان للزوار</h3>
  <input type="text" id="adAnn" maxlength="200" placeholder="اتركه فارغاً لإخفاء الإعلان" value="${esc(CFG.announce)}" style="width:100%;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--text);font:inherit;outline:0;margin:6px 0 10px">
  <button class="btn" id="adAnnSave">حفظ الإعلان</button></section>
- <section class="box"><h3>🎮 الألعاب (${ALL.length})</h3><div class="adl">${ALL.map(row).join('')}</div></section>${foot()}</div>`;
+ <section class="box"><h3>🎮 الألعاب (${ALL.length})</h3><div class="adl" id="gl">${ALL.map(row).join('')}</div></section>${foot()}</div>`;
  $('#adOut').onclick=adminLogout;
  $('#adAnnSave').onclick=async()=>{
   CFG.announce=$('#adAnn').value.trim();
   try{await saveConfig();toast('تم حفظ الإعلان ✅')}catch(e){toast((e&&e.message)||'فشل الحفظ')}
  };
- document.querySelectorAll('.adr [data-a]').forEach(b=>b.onclick=async()=>{
+ document.querySelectorAll('#gl .adr [data-a]').forEach(b=>b.onclick=async()=>{
   const id=b.closest('.adr').dataset.id,g=ALL.find(x=>x.id===id);
   if(!g)return;
   const a=b.dataset.a;
@@ -1654,6 +1880,7 @@ function adminPage(){
    await saveConfig();calcCats();adminPage();
   }catch(e){toast((e&&e.message)||'فشل الحفظ')}
  });
+ loadReports();
 }
 
 async function register(role,f){
@@ -1734,10 +1961,29 @@ function profilePage(){
  const rec=S.recent.map(i=>GAMES.find(g=>g.id===i)).filter(Boolean).slice(0,10);
  const pl=Object.values(S.plays).reduce((a,b)=>a+(+b||0),0);
  const lk=Object.values(S.likes).filter(x=>x==1).length;
- app.innerHTML=`<div class="fade"><section class="box ac w"><div class="pf"><div class="av">${esc(U.avatar||'😎')}</div><div><h2>${esc(U.name)} <span class="rb">${U.role==='dev'?'مطوّر':'لاعب'}</span></h2><p style="color:var(--muted)">${esc(U.email)} • عضو منذ ${new Date(U.created).toLocaleDateString('ar')}</p></div><button class="btn g d" id="lo" style="margin-inline-start:auto">⎋ خروج</button></div>
- <div class="kp"><div><b>${favs.length}</b><small>مفضلة</small></div><div><b>${pl}</b><small>لعبت</small></div><div><b>${lk}</b><small>إعجابات</small></div></div>
- <span class="lab">الصورة الرمزية</span><div class="avs">${AV.map(a=>`<button data-a="${a}" class="${a===U.avatar?'on':''}">${a}</button>`).join('')}</div>
+ const secs=Object.values(S.time).reduce((a,b)=>a+(+b||0),0);
+ const xp=pl*10+Math.floor(secs/30);
+ const lvl=Math.floor(Math.sqrt(xp/50))+1,base=50*(lvl-1)*(lvl-1),next=50*lvl*lvl;
+ const pct=Math.max(3,Math.min(100,Math.round((xp-base)/(next-base)*100)));
+ const kinds=Object.keys(S.plays).length;
+ const ach=[
+  ['🎮','البداية','العب أول لعبة',pl>=1],
+  ['🧭','مستكشف','جرّب 5 ألعاب مختلفة',kinds>=5],
+  ['🔥','متحمس','10 مرات لعب',pl>=10],
+  ['⏱','ساعة لعب','ساعة كاملة من اللعب',secs>=3600],
+  ['❤️','جامع','5 ألعاب في المفضلة',favs.length>=5],
+  ['👍','ناقد','أعجب بـ 3 ألعاب',lk>=3],
+  ['⭐','متابع','تابع مطوّراً',S.follow.length>=1]
+ ];
+ const fdevs=devList().filter(d=>S.follow.includes(d.name));
+ app.innerHTML=`<div class="fade"><section class="box ac w"><div class="pf"><div class="av">${esc(U.avatar||'😎')}</div><div><h2>${esc(U.name)} <span class="rb">${U.role==='dev'?'مطوّر':'لاعب'}</span> <span class="lv">المستوى ${lvl}</span></h2><p style="color:var(--muted)">${esc(U.email)} • عضو منذ ${new Date(U.created).toLocaleDateString('ar')}</p></div><button class="btn g d" id="lo" style="margin-inline-start:auto">⎋ خروج</button></div>
+ <div style="margin-top:14px"><div class="xpb"><i style="width:${pct}%"></i></div><div class="xpmsg">${xp} نقطة خبرة — تحتاج ${Math.max(0,next-xp)} نقطة للمستوى ${lvl+1}</div></div>
+ <div class="kp"><div><b>${favs.length}</b><small>مفضلة</small></div><div><b>${pl}</b><small>مرات اللعب</small></div><div><b>${fmtT(secs)}</b><small>وقت اللعب</small></div><div><b>${lk}</b><small>إعجابات</small></div></div>
+ <span class="lab">🏅 الإنجازات (${ach.filter(a=>a[3]).length}/${ach.length})</span>
+ <div class="achs">${ach.map(a=>`<div class="ach ${a[3]?'on':''}"><span>${a[0]}</span><div><b>${a[1]}</b><small>${a[2]}</small></div></div>`).join('')}</div>
+ <span class="lab" style="margin-top:16px">الصورة الرمزية</span><div class="avs">${AV.map(a=>`<button data-a="${a}" class="${a===U.avatar?'on':''}">${a}</button>`).join('')}</div>
  </section>
+ ${fdevs.length?`<div class="rh"><h2>⭐ مطورون تتابعهم</h2></div><div class="devgrid">${fdevs.map(devCard).join('')}</div>`:''}
  ${favs.length?rowOf('❤️ مفضلتك',favs):''}
  ${rec.length?rowOf('🕘 لعبت مؤخراً',rec):''}
  ${foot()}</div>`;
@@ -1770,7 +2016,11 @@ function notFound(msg){
 }
 function catsPage(){
  document.title='التصنيفات - '+SITE.name;
- app.innerHTML=`<div class="fade"><div class="rh"><h2>📂 التصنيفات</h2><span style="color:var(--muted);font-size:.85rem">${CATS.length} تصنيف</span></div><div class="catgrid">${CATS.map(catCard).join('')}</div>${foot()}</div>`;
+ const tc={};
+ GAMES.forEach(g=>(g.tags||[]).forEach(t=>{tc[t]=(tc[t]||0)+1}));
+ const tags=Object.entries(tc).sort((a,b)=>b[1]-a[1]).slice(0,24);
+ app.innerHTML=`<div class="fade"><div class="rh"><h2>📂 التصنيفات</h2><span style="color:var(--muted);font-size:.85rem">${CATS.length} تصنيف</span></div><div class="catgrid">${CATS.map(catCard).join('')}</div>
+ ${tags.length?`<div class="rh"><h2>🏷️ الوسوم الشائعة</h2></div><div class="tagcloud">${tags.map(([t,n])=>`<a class="chip" href="#tag-${encodeURIComponent(t)}">#${esc(t)} <small>${n}</small></a>`).join('')}</div>`:''}${foot()}</div>`;
 }
 function devsPage(){
  document.title='المطورون - '+SITE.name;
@@ -1782,27 +2032,36 @@ function devPage(name){
  const games=GAMES.filter(g=>devName(g)===name);
  if(!games.length){notFound('لم نجد هذا المطوّر');return}
  document.title=name+' - '+SITE.name;
- const total=games.reduce((a,g)=>a+plays(g),0),lk=games.reduce((a,g)=>a+likesOf(g),0);
+ const total=games.reduce((a,g)=>a+plays(g),0),lk=games.reduce((a,g)=>a+likesOf(g),0),secs=games.reduce((a,g)=>a+secsOf(g),0);
  const byD=[...games].sort((a,b)=>new Date(b.date)-new Date(a.date));
  const bio=(byD.find(g=>g.devBio)||{}).devBio||'';
  const link=safeLink((byD.find(g=>g.devLink)||{}).devLink);
  const official=name===SITE.name;
+ const rows=[...games].sort((a,b)=>plays(b)-plays(a)).map(g=>`<tr><td><a href="#game-${esc(g.id)}">${esc(g.emoji||'🎮')} ${esc(g.title)}</a></td><td>${fmt(plays(g))}</td><td>${fmtT(secsOf(g))}</td><td>${fmtT(avgOf(g))}</td><td>${fmt(likesOf(g))}</td></tr>`).join('');
  app.innerHTML=`<div class="fade"><div class="devhead" style="--h:${hue(name)}"><div class="dav big" style="background:rgba(255,255,255,.16)">${esc((games[0]&&games[0].emoji)||'🎮')}</div>
- <div><h1>${esc(name)}${official?' <span class="vf">✓</span>':''}</h1><p>${esc(bio||(official?'الحساب الرسمي للمنصة.':'مطوّر ألعاب على '+SITE.name+'.'))}</p>${link?`<a class="btn g" href="${esc(link)}" target="_blank" rel="noopener noreferrer nofollow">🔗 زيارة الموقع</a>`:''}</div></div>
- <div class="stat-strip"><div class="st"><span>🎮</span><b>${games.length}</b><small>لعبة</small></div><div class="st"><span>🕹️</span><b>${fmt(total)}</b><small>تشغيل</small></div><div class="st"><span>👍</span><b>${fmt(lk)}</b><small>إعجاب</small></div></div>
+ <div><h1>${esc(name)}${official?' <span class="vf">✓</span>':''}</h1><p>${esc(bio||(official?'الحساب الرسمي للمنصة.':'مطوّر ألعاب على '+SITE.name+'.'))}</p>
+ <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn g" id="flw">${S.follow.includes(name)?'✓ تتابعه':'⭐ متابعة'}</button>${link?`<a class="btn g" href="${esc(link)}" target="_blank" rel="noopener noreferrer nofollow">🔗 زيارة الموقع</a>`:''}</div></div></div>
+ <div class="stat-strip"><div class="st"><span>🎮</span><b>${games.length}</b><small>لعبة</small></div><div class="st"><span>🕹️</span><b>${fmt(total)}</b><small>تشغيل</small></div><div class="st"><span>⏱</span><b>${fmtT(secs)}</b><small>إجمالي وقت اللعب</small></div><div class="st"><span>👍</span><b>${fmt(lk)}</b><small>إعجاب</small></div></div>
+ <section class="box"><h3>📊 إحصائيات كل لعبة</h3><div class="tblw"><table class="tbl"><thead><tr><th>اللعبة</th><th>التشغيلات</th><th>وقت اللعب</th><th>متوسط الجلسة</th><th>👍</th></tr></thead><tbody>${rows}</tbody></table></div>${STATS_OK?'':'<p class="note">إحصائيات الوقت تظهر بعد تفعيل التحديث الجديد في قاعدة البيانات.</p>'}</section>
  <div class="rh"><h2>🎮 ألعاب ${esc(name)}</h2></div>
  <div class="grid">${[...games].sort((a,b)=>plays(b)-plays(a)).map(tile).join('')}</div>${foot()}</div>`;
+ $('#flw').onclick=()=>{
+  const on=S.follow.includes(name);
+  S.follow=on?S.follow.filter(x=>x!==name):[...S.follow,name];save();
+  $('#flw').textContent=on?'⭐ متابعة':'✓ تتابعه';
+  toast(on?'ألغيت المتابعة':'ستظهر لك ألعاب '+name+' الجديدة في الرئيسية ⭐');
+ };
 }
 function minePage(){
  document.title='لوحة المطوّر - '+SITE.name;
  const mine=ALL.filter(g=>g.up&&canManage(g));
- const tp=mine.reduce((a,g)=>a+plays(g),0),tl=mine.reduce((a,g)=>a+likesOf(g),0);
- const row=g=>`<div class="adr" data-id="${esc(g.id)}"><span class="adi">${esc(g.emoji||'🎮')}</span><div class="adn"><b>${esc(g.title)}</b><small>${fmt(plays(g))} تشغيل • ${fmt(likesOf(g))} 👍 • ${esc(g.cat||'')}${CFG.hidden.includes(g.id)?' • مخفية':''}</small></div><button class="btn g" data-a="view" title="فتح">▶</button><button class="btn g" data-a="edit" title="تعديل">✏️</button><button class="btn g d" data-a="del" title="حذف">🗑</button></div>`;
+ const tp=mine.reduce((a,g)=>a+plays(g),0),tl=mine.reduce((a,g)=>a+likesOf(g),0),ts=mine.reduce((a,g)=>a+secsOf(g),0);
+ const row=g=>`<div class="adr" data-id="${esc(g.id)}"><span class="adi">${esc(g.emoji||'🎮')}</span><div class="adn"><b>${esc(g.title)}</b><small>${fmt(plays(g))} تشغيل • ⏱ ${fmtT(secsOf(g))} • متوسط الجلسة ${fmtT(avgOf(g))} • ${fmt(likesOf(g))} 👍${CFG.hidden.includes(g.id)?' • مخفية':''}</small></div><button class="btn g" data-a="view" title="فتح">▶</button><button class="btn g" data-a="edit" title="تعديل">✏️</button><button class="btn g d" data-a="del" title="حذف">🗑</button></div>`;
  app.innerHTML=`<div class="fade"><div class="rh"><h2>🧑‍💻 لوحة المطوّر</h2><button class="btn" onclick="openUp()">＋ انشر لعبة جديدة</button></div>
  ${!U&&!ADMIN?`<div class="ann">سجّل دخولك لتظهر ألعابك هنا. <a href="#login" style="color:var(--main)">تسجيل الدخول ←</a></div>`:''}
- <div class="stat-strip"><div class="st"><span>🎮</span><b>${mine.length}</b><small>ألعابي</small></div><div class="st"><span>🕹️</span><b>${fmt(tp)}</b><small>تشغيل</small></div><div class="st"><span>👍</span><b>${fmt(tl)}</b><small>إعجاب</small></div></div>
- <section class="box"><h3>ألعابي</h3>${mine.length?`<div class="adl">${mine.map(row).join('')}</div>`:`<div class="empty"><b>📤</b>لم تنشر أي لعبة بعد<br><button class="btn" onclick="openUp()">＋ انشر لعبتك الأولى</button></div>`}</section>
- <section class="box doc"><h3>💡 نصائح للنجاح</h3><ul><li>استخدم غلافاً جذاباً بنسبة 16:9 وأضف لقطات شاشة.</li><li>اكتب وصفاً قصيراً وواضحاً وحدّد أدوات التحكم.</li><li>راجع <a href="#docs">دليل المطورين</a> لمعرفة المتطلبات.</li></ul></section>${foot()}</div>`;
+ <div class="stat-strip"><div class="st"><span>🎮</span><b>${mine.length}</b><small>ألعابي</small></div><div class="st"><span>🕹️</span><b>${fmt(tp)}</b><small>تشغيل</small></div><div class="st"><span>⏱</span><b>${fmtT(ts)}</b><small>إجمالي وقت اللعب</small></div><div class="st"><span>👍</span><b>${fmt(tl)}</b><small>إعجاب</small></div></div>
+ <section class="box"><h3>ألعابي</h3>${mine.length?`<div class="adl">${mine.map(row).join('')}</div>`:`<div class="empty"><b>📤</b>لم تنشر أي لعبة بعد<br><button class="btn" onclick="openUp()">＋ انشر لعبتك الأولى</button></div>`}${STATS_OK?'':'<p class="note">إحصائيات وقت اللعب تظهر بعد تفعيل التحديث الجديد في قاعدة البيانات.</p>'}</section>
+ <section class="box doc"><h3>💡 نصائح للنجاح</h3><ul><li>استخدم غلافاً جذاباً بنسبة 16:9 وأضف لقطات شاشة.</li><li>إن كان متوسط الجلسة قصيراً فحسّن أول 10 ثوانٍ من لعبتك.</li><li>راجع <a href="#docs">دليل المطورين</a> لمعرفة المتطلبات.</li></ul></section>${foot()}</div>`;
  document.querySelectorAll('.adr [data-a]').forEach(b=>b.onclick=()=>{
   const g=ALL.find(x=>x.id===b.closest('.adr').dataset.id);if(!g)return;
   const a=b.dataset.a;
@@ -1810,6 +2069,10 @@ function minePage(){
   else if(a==='edit')openUp(g);
   else if(a==='del')delGame(g,minePage);
  });
+}
+function tagPage(t){
+ const l=GAMES.filter(g=>(g.tags||[]).includes(t));
+ list('🏷️ #'+esc(t),l,'لا توجد ألعاب بهذا الوسم');
 }
 let SRT='rel',SCAT='';
 function searchPage(qs){
@@ -1847,7 +2110,7 @@ function searchPage(qs){
    ============================================================ */
 (async function init(){
  applyUser();
- app.innerHTML='<div class="empty"><b>🎮</b>جارٍ تحميل الألعاب...</div>';
+ app.innerHTML='<div class="fade"><div class="sk-hero"></div><div class="sk-row">'+'<div class="sk"></div>'.repeat(8)+'</div></div>';
  await loadSaved();
  calcCats();
  ROUTE_READY=true;
