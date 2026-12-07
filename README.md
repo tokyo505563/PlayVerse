@@ -1438,6 +1438,7 @@ function route(){
  else home();
  startHero();
  countUp();
+ selfHeal();
  window.scrollTo(0,0);
 }
 
@@ -2003,6 +2004,29 @@ function devList(){
 }
 const devGrad=n=>`linear-gradient(135deg,hsl(${hue(n)},70%,52%),hsl(${(hue(n)+50)%360},75%,40%))`;
 const devCard=d=>`<a class="devc" href="#dev-${encodeURIComponent(d.name)}"><div class="dav" style="background:${devGrad(d.name)}">${esc((d.games[0]&&d.games[0].emoji)||'🎮')}</div><div class="dinfo"><b>${esc(d.name)}${d.name===SITE.name?' <span class="vf">✓</span>':''}</b><small>${d.games.length} لعبة • ${fmt(d.plays)} تشغيل</small></div></a>`;
+/* 🛡️ حماية من تنسيقات خارجية (إضافات المتصفح أو قوالب الاستضافة) تحصر الصفحة في عمود ضيق */
+function selfHeal(){
+ const run=()=>{
+  try{
+   const vw=document.documentElement.clientWidth;
+   if(vw>1000&&document.body.getBoundingClientRect().width<vw*0.9){
+    [document.documentElement,document.body].forEach(el=>{
+     el.style.setProperty('max-width','none','important');
+     el.style.setProperty('width','100%','important');
+     el.style.setProperty('margin','0','important');
+     el.style.setProperty('padding','0','important');
+    });
+   }
+   document.querySelectorAll('.rh h2,.hero h1,.cover h2,.devhead h1').forEach(h=>{
+    if(parseFloat(getComputedStyle(h).borderBottomWidth)>0){
+     h.style.setProperty('border','0','important');
+     h.style.setProperty('padding-bottom','0','important');
+    }
+   });
+  }catch(e){}
+ };
+ run();setTimeout(run,700);
+}
 function countUp(){
  document.querySelectorAll('[data-count]').forEach(el=>{
   const to=+el.dataset.count||0,t0=performance.now();
